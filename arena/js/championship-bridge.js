@@ -1,7 +1,7 @@
 /* Bridge V14.1 — engine V12.14.9 stays authoritative. */
 (function(){
 'use strict';
-let session=null, goals=[], ended=false, loadedImages=[null,null], preparing=false;
+let session=null, goals=[], ended=false, loadedImages=[null,null], preparing=false,starting=false;
 const identityIds=i=>['team'+i,'file'+i,'neonColor'+i,'neonColor'+i+'Second','neonColor'+i+'Third','neonTricolor'+i];
 const championship=()=>session?.kind==='championship';
 const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil);
@@ -10,7 +10,7 @@ function enforce(){if(!session)return;
  if(!['neon','neon2'].includes($('classicVisual').value))$('classicVisual').value='neon';
  if(championship()){if($('mode').value==='penalty')$('mode').value='football';$('extra').checked=false;$('penEnabled').checked=!!session.knockout;}
  for(let i=0;i<2;i++){const t=session.teams[i];if(!t)continue;$('team'+i).value=t.name;$('team'+i).oninput({target:$('team'+i)});for(let j=0;j<3;j++)$('neonColor'+i+['','Second','Third'][j]).value=t.colors[j]||'#ffffff';$('neonTricolor'+i).checked=t.colors.length===3;colors[i]=t.colors[0];if(loadedImages[i])setCrest(i,loadedImages[i]);else clearCrest(i)}
- neonRefs=[undefined,undefined];settings();syncNeonLayout();buildNeonCrowdSvg();draw();
+ neonRefs=[undefined,undefined];settings();syncNeonLayout();buildNeonCrowdSvg();grassStatus();draw();
 }
 function lockControls(v){if(!session)return;
  for(let i=0;i<2;i++)if(session.teams[i])for(const id of identityIds(i))$(id).disabled=true;
@@ -19,8 +19,16 @@ function lockControls(v){if(!session)return;
 }
 const oldRestore=restoreState;
 restoreState=async function(data){const clean=JSON.parse(JSON.stringify(data));if(clean.values&&!['neon','neon2'].includes(clean.values.classicVisual))clean.values.classicVisual='neon';await oldRestore(clean);if(session&&!preparing)enforce();};
+// The stadium is a season-owned value; the base engine remains responsible for drawing it.
+const baseGrassCurrent=grassCurrent,baseGrassStart=grassStart,baseGrassStatus=grassStatus;
+const fixedGrass=()=>{const t=session?.stadium;return championship()&&t?{pattern:t.pattern,palette:t.palette,contrast:t.contrast,texture:t.texture}:null};
+grassCurrent=function(){return fixedGrass()||baseGrassCurrent()};
+grassStatus=function(){baseGrassStatus();const t=fixedGrass();if(t){$('grassStatus').textContent='Estádio de '+session.teams[0].name+' · '+grassLabel(t)+' · fixo na temporada';for(const id of GRASS_CONTROLS)$(id).disabled=true}};
+grassStart=function(now){const t=fixedGrass();if(!t)return baseGrassStart(now);grassMatch=Object.freeze(t);grassLast=grassMatch;grassAnnounceUntil=now+5500;grassStatus()};
 const oldStart=$('start').onclick;
-$('start').onclick=function(e){if(preparing||ended)return;if(session&&championship()){if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout}return oldStart.call(this,e)};
+$('start').onclick=async function(e){if(preparing||ended||starting||playing())return;if(!championship())return oldStart.call(this,e);if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout;starting=true;$('start').disabled=true;
+try{session.stadium=await window.parent.ArenaManager.ensureStadium(session.token,fixedGrass()||grassResolve(grassPrefs(),true));grassStatus();return await oldStart.call(this,e)}catch(err){$('notice').textContent='Não foi possível iniciar: '+err.message;if(session.automatic)throw err}finally{starting=false;if(!playing()&&!ended)$('start').disabled=false}};
+
 window.ArenaChampionship={
  async prepare(data){if(session)throw Error('Arena já preparada');preparing=true;session=JSON.parse(JSON.stringify(data));try{
  loadedImages=await Promise.all(session.teams.map(t=>image(t?.crest)));
@@ -33,6 +41,6 @@ window.ArenaChampionship={
  goal(who,own,actor,number){if(!championship()||ended)return;const minute=Math.max(0,Math.min(90,Number.parseInt($('clock').textContent,10)||0));goals.push({who,own:Boolean(own),minute,number:Number.isInteger(number)?number:null})},
  reset(){if(!ended)goals=[]},lock:lockControls,isChampionship:championship,
  finish(){if(!championship()||ended)return;ended=true;lockControls(true);const statistics={};for(const k of ArenaMatchCore.keys)if(Array.isArray(stats?.[k]))statistics[k]=stats[k].slice();const payload={penalties:session.knockout&&pen&&stage==='penEnd'?pen.results.map(r=>r.filter(Boolean).length):null,scores:scores.slice(),goals:goals.map(g=>({...g})),statistics,mode:$('mode').value};try{window.parent.ArenaManager.receive(session.token,payload)}catch(e){$('notice').textContent='Falha de comunicação com o campeonato: '+e.message}},
- template(){if(playing()||ended||preparing)throw Error('Salve os ajustes antes de iniciar uma partida.');return ArenaMatchCore.template(getState())},isPlaying:playing
+ template(){if(playing()||ended||preparing||starting)throw Error('Salve os ajustes antes de iniciar uma partida.');return ArenaMatchCore.template(getState())},isPlaying:playing
 };
 })();
