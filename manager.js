@@ -42,10 +42,10 @@ async function resetResults(seasonId,fixtureId,expected){
  info=C.resetSeasonResults(season,fixtureId);next.seasons[i]=info.season;});
  return info;
 }
-async function ensureStadium(token,proposal){
+async function ensureStadium(token,proposal,rosters){
  if(!session||session.token!==token||session.kind!=='championship'||saved||pending||writing)throw Error('Sessão indisponível para definir o gramado.');
  const x=session;writing=true;back.disabled=true;saveBtn.disabled=true;
- try{let stadium;await mutate(next=>{const s=next.seasons.find(t=>t.id===x.seasonId),f=s?.fixtures.find(t=>t.id===x.fixtureId);if(!s||!f||f.result||f.home!==x.teams[0].id||f.away!==x.teams[1].id)throw Error('Confronto indisponível.');stadium=C.assignStadium(s,f.home,proposal)});if(session!==x)throw Error('Sessão encerrada.');x.stadium=stadium;message('Estádio de '+x.teams[0].name+' · '+C.stadiumLabel(stadium));return C.clone(stadium)}
+ try{let stadium;await mutate(next=>{const s=next.seasons.find(t=>t.id===x.seasonId),f=s?.fixtures.find(t=>t.id===x.fixtureId);if(!s||!f||f.result||f.home!==x.teams[0].id||f.away!==x.teams[1].id)throw Error('Confronto indisponível.');stadium=C.assignStadium(s,f.home,proposal);if(!Array.isArray(rosters)||rosters.length!==2)throw Error('Formação inválida');for(const [i,id] of [f.home,f.away].entries()){const ns=rosters[i];if(!Array.isArray(ns)||!ns.length||ns.length>11||new Set(ns).size!==ns.length)throw Error('Camisas inválidas');const t=s.teams.find(t=>t.id===id),master=next.config.teams.find(t=>t.id===id);C.fillPlayers(t,ns);if(master)C.fillPlayers(master,ns)}});if(session!==x)throw Error('Sessão encerrada.');x.stadium=stadium;message('Estádio de '+x.teams[0].name+' · '+C.stadiumLabel(stadium));return C.clone(stadium)}
  finally{writing=false;back.disabled=false;saveBtn.disabled=!!batch||saved}
 }
 window.ArenaManager={launchMatch,friendly,receive,automatic,resetResults,ensureStadium};
