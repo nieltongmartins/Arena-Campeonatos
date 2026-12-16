@@ -279,3 +279,12 @@ console.log('OK: Neon 3 and native audio recovery integration.');
 assert.ok(manager.includes('id="applyEngineJson"'));
 assert.ok(manager.includes('await mutate(next=>applyEngineSettings(next,target?.id||null,data))'));
 assert.ok(manager.includes("const target=await applyImport(fd);openArena('settings'"));
+
+const identityInput={version:5,values:{classicVisual:'neon2',team0:'Verde',neonColor0:'#008000',neonColor1:'#ff0000'},images:['data:image/png;base64,AA==',null]};
+const identitySaved=A.template(identityInput,true);
+assert.equal(identitySaved.values.neonColor0,'#008000');
+assert.equal(identitySaved.values.neonColor1,'#ff0000');
+assert.equal(identitySaved.values.team0,'Verde');
+assert.equal(identitySaved.images[0],identityInput.images[0]);
+assert.equal(A.template(identitySaved,true).values.neonColor1,'#ff0000');
+assert.ok(!('neonColor0' in A.template(identitySaved).values));
