@@ -1,7 +1,7 @@
 /* Arena V15 — analytics derived from saved fixtures; no invented data. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ArenaAnalytics=api})(globalThis,function(){
 'use strict';
-const keys=['possession','touches','shots','on','defense','posts','passes','assist','sprints','max'];
+const keys=['possession','touches','shots','on','defense','posts','passes','assist','sprints','max','fouls','foulsWon','penalties','penaltyGoals','freeKickGoals'];
 const ratio=(a,b)=>b?a/b:null;
 function summarize(C,s){
  const rules=s.configSnapshot.rules,done=s.fixtures.filter(f=>f.result),rows=s.teams.map(team=>({id:team.id,team,j:0,v:0,e:0,d:0,gp:0,gc:0,pts:0,home:{j:0,pts:0},away:{j:0,pts:0},run:0,winRun:0,bestRun:0,bestWin:0,recent:[],engine:{},samples:{},possessionTime:0,possessionTotal:0})),map=new Map(rows.map(t=>[t.id,t]));
