@@ -1,6 +1,6 @@
 /* Arena Campeonatos V14.1 */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ArenaMatchCore=api})(globalThis,function bridgeFactory(){
- const keys=['possession','touches','shots','on','defense','posts','passes','assist','sprints','max'];
+ const keys=['possession','touches','shots','on','defense','posts','passes','assist','sprints','max','fouls','foulsWon','penalties','penaltyGoals','freeKickGoals'];
  function allocate(players,slots){
  // Engine numbers define the actual formation. Registry names never reorder shirts.
  const used=new Set();return slots.map(slot=>{let n=slot.keeper?1:slot.number;if(!Number.isInteger(n)||n<1||n>99||used.has(n))n=Array.from({length:99},(_,i)=>i+1).find(x=>x!==1&&!used.has(x));if(n==null)throw Error('Sem número livre');used.add(n);return n});
