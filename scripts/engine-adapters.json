@@ -10,7 +10,7 @@
     },
     {
       "old": "ails></div></section></div><script src=\"js/arena.js?v=12.16.13\"></script></body></html>",
-      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.4\"></script><script src=\"js/arena.js?v=12.16.13\"></script><script src=\"js/championship-bridge.js?v=15.5\"></script></body></html>"
+      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.4\"></script><script src=\"js/arena.js?v=15.6.1\"></script><script src=\"js/championship-bridge.js?v=15.6.1\"></script></body></html>"
     }
   ],
   "js/arena.js": [
@@ -69,6 +69,10 @@
     {
       "old": " try{const req=indexedDB.open('ArenaStudio12',1);req.onupgradeneeded=()=>req.result.",
       "next": " try{const req=indexedDB.open('ArenaCampeonatosStudio14',1);req.onupgradeneeded=()=>req.result."
+    },
+    {
+      "old": "return {init,reset,start,effect,strongShot,strongShotKey",
+      "next": "return {init,reset,release(){reset();try{master?.disconnect()}catch(e){}},async retryMissing(){await ready;if(!ctx)return;const missing=this.missingRequired;if(!missing.length)return;if(!this.retryWork)this.retryWork=Promise.all(missing.map(async k=>{try{const response=await fetch(ARENA_AUDIO_ASSETS[k],{cache:'reload'});if(!response.ok)throw Error('HTTP '+response.status);let buffer=await ctx.decodeAudioData(await response.arrayBuffer());buffers[k]=k==='crowd'?seamless(buffer):buffer}catch(e){console.warn('Arena Audio: '+k,e)}})).finally(()=>{this.retryWork=null});await this.retryWork},get missingRequired(){const wanted=[];if(opt.sound&&Number($('volume').value)>0){if(value('audioCrowd')>0)wanted.push('crowd');if(value('audioWhistle')>0)wanted.push('whistle');if(value('audioBounce')>0)wanted.push('bounce')}if(opt.voice&&Number($('volume').value)>0&&value('audioVoice')>0)wanted.push('start','half','end','goal1','goal2');return wanted.filter(k=>!buffers[k])},start,effect,strongShot,strongShotKey"
     }
   ],
   "css/arena.css": []

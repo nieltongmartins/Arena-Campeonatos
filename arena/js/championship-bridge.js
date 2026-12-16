@@ -5,7 +5,7 @@ let session=null, goals=[], ended=false, loadedImages=[null,null], preparing=fal
 const identityIds=i=>['team'+i,'file'+i,'neonColor'+i,'neonColor'+i+'Second','neonColor'+i+'Third','neonTricolor'+i];
 const championship=()=>session?.kind==='championship';
 const configOnly=()=>session?.kind==='settings';
-const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil);
+const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil||ArenaAudio.waiting);
 function image(data){return new Promise((resolve,reject)=>{if(!data){resolve(null);return}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Escudo não pôde ser carregado'));im.src=data})}
 function enforce(){if(!session)return;
  if(!['neon','neon2'].includes($('classicVisual').value))$('classicVisual').value='neon';
@@ -37,6 +37,8 @@ window.ArenaChampionship={
  if(session.template){await restoreState(session.template)}else if(championship())$('mode').value='football';
  $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value=session.title||'ARENA CAMPEONATOS';enforce();lockControls(false);if(configOnly()){$('settingsPanel').hidden=false;$('neonSettingsBtn').click();for(const id of ['start','n2Play','reset'])$(id).disabled=true;}
  }finally{preparing=false}},
+ async prepareAudio(){if(!session?.automatic)return {ok:true};if((!opt.sound&&!opt.voice)||Number($('volume').value)===0)return {ok:true};const shared=window.parent.ArenaManager.getAudioContext(session.token);if(!ArenaAudio.context&&shared)audio=shared;let timer;try{const loaded=await Promise.race([ArenaAudio.init().then(async()=>{if(ArenaAudio.missingRequired.length)await ArenaAudio.retryMissing();return true}),new Promise(resolve=>timer=setTimeout(()=>resolve(false),25000))]);if(!loaded)return {ok:false,message:'Áudios ainda carregando. Toque em Ativar / tentar áudio para aguardar novamente.'};const ctx=ArenaAudio.context;if(!ctx||ctx.state!=='running')return {ok:false,message:'O navegador bloqueou o áudio. Toque em Ativar / tentar áudio.'};const missing=ArenaAudio.missingRequired;if(missing.length)return {ok:false,message:'Áudios essenciais ausentes: '+missing.join(', ')+'. Verifique a conexão e toque em Ativar / tentar áudio.'};return {ok:true}}finally{clearTimeout(timer)}},
+ releaseAudio(){ArenaAudio.release()},
  async startAutomatic(){if(!championship()||!session.automatic||preparing||ended||playing())throw Error('Partida automática indisponível.');$('asMode').value='off';await $('start').onclick();if(!playing())throw Error('O motor não iniciou a partida.');},
  short(i){return session?.teams[i]?.short||null},
  roster(objects){if(!session)return;for(let i=0;i<2;i++){const t=session.teams[i];if(!t)continue;const ps=objects.filter(p=>p.i===i),ns=ArenaMatchCore.allocate(t.players,ps);ps.forEach((p,k)=>{p.number=ns[k]})}},
