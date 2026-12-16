@@ -30,3 +30,26 @@ assert.equal(select(out.season,'round',1),null);assert.equal(select(out.season,'
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8'),remove=new Function('C',app.slice(app.indexOf('function withoutSeason'),app.indexOf('function deleteSeason'))+'return withoutSeason;')(C);
 const deleted=remove(out.next,out.season.id);assert.equal(deleted.active,null);assert.equal(deleted.seasons.length,0);assert.equal(deleted.config.teams.length,2);
 console.log('OK: sintaxe, importação, aliases, proteção de placares, duplicidades, ranking, backup, seleção automática e exclusão.');
+
+const B=require('../bulk-crests.js');
+new vm.Script(fs.readFileSync(path.join(root,'bulk-crests.js'),'utf8'));
+const crestState=JSON.parse(JSON.stringify(out.next));
+const first=crestState.config.teams[0], other=crestState.config.teams[1];
+const change={id:first.id,originalCrest:first.crest,originalColors:first.colors,crest:'data:image/png;base64,AAAA',colors:['#ff0000','#ffffff','#111111']};
+const visual=B.apply(C,crestState,[change],crestState.active);
+assert.equal(visual.count,1);assert.equal(visual.synced,1);
+assert.equal(visual.next.config.teams[0].crest,change.crest);
+assert.equal(JSON.stringify(visual.next.config.teams[1]),JSON.stringify(other));
+assert.equal(JSON.stringify(visual.next.seasons[0].fixtures),JSON.stringify(crestState.seasons[0].fixtures));
+assert.equal(JSON.stringify(visual.next.seasons[0].teams.find(t=>t.id===first.id).players),JSON.stringify(first.players));
+assert.equal(crestState.config.teams[0].crest,change.originalCrest);
+assert.equal(JSON.stringify(B.apply(C,crestState,[change],null).next.seasons),JSON.stringify(crestState.seasons));
+assert.throws(()=>B.apply(C,crestState,[change,change],null),/repetida/);
+assert.throws(()=>B.apply(C,crestState,[{...change,originalCrest:'changed'}],null),/alterado/);
+assert.throws(()=>B.apply(C,crestState,[{...change,crest:'https://example.com'}],null),/Escudo inválido/);
+assert.equal(JSON.stringify(B.palette(['#ffffff'],['#ffffff','#123456'])),JSON.stringify(['#ffffff','#123456']));
+assert.equal(JSON.stringify(B.palette([],['#123456','#654321'])),JSON.stringify(['#123456','#654321']));
+assert.equal(I.crestQuery('Flamengo'),'Clube de Regatas do Flamengo');
+const choices=B.candidates([{name:'Flamengo',url:'https://upload.wikimedia.org/a/Flamengo_logo.svg'},{name:'Flamengo',url:'https://upload.wikimedia.org/a/players.jpg'},{name:'Fake',url:'https://example.com/logo.svg'}],'Flamengo','Flamengo');
+assert.equal(choices.length,2);assert.equal(choices[0].score,12);
+console.log('OK: sugestões de escudos, paleta, revisão, preservação de resultados e validação de alterações.');
