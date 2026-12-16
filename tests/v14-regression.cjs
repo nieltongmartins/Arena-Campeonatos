@@ -53,3 +53,17 @@ assert.equal(I.crestQuery('Flamengo'),'Clube de Regatas do Flamengo');
 const choices=B.candidates([{name:'Flamengo',url:'https://upload.wikimedia.org/a/Flamengo_logo.svg'},{name:'Flamengo',url:'https://upload.wikimedia.org/a/players.jpg'},{name:'Fake',url:'https://example.com/logo.svg'}],'Flamengo','Flamengo');
 assert.equal(choices.length,2);assert.equal(choices[0].score,12);
 console.log('OK: sugestões de escudos, paleta, revisão, preservação de resultados e validação de alterações.');
+
+const syncIdentity=new Function('C',app.slice(app.indexOf('function syncTeamIdentity'),app.indexOf('function validState'))+'return syncTeamIdentity;')(C);
+const identityState=JSON.parse(JSON.stringify(crestState));
+const master=identityState.config.teams[0], linked=identityState.seasons[0].teams.find(t=>t.id===master.id);
+master.crest='data:image/png;base64,CCCC';master.colors=['#123456','#abcdef'];
+const sportingBefore=JSON.stringify(identityState.seasons[0].fixtures), rosterBefore=JSON.stringify(linked.players);
+assert.equal(syncIdentity(identityState),1);
+assert.equal(linked.crest,master.crest);assert.equal(JSON.stringify(linked.colors),JSON.stringify(master.colors));
+assert.equal(JSON.stringify(identityState.seasons[0].fixtures),sportingBefore);assert.equal(JSON.stringify(linked.players),rosterBefore);
+assert.equal(syncIdentity(identityState),0);
+master.crest='';assert.equal(syncIdentity(identityState),0);assert.equal(linked.crest,'data:image/png;base64,CCCC');
+assert.equal(syncIdentity(identityState,[master.id]),1);assert.equal(linked.crest,'');
+assert.equal(JSON.stringify(identityState.seasons[0].fixtures),sportingBefore);
+console.log('OK: sincronização visual por ID, reparo inicial, remoção explícita e preservação de dados esportivos.');
