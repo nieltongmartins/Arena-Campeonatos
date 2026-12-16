@@ -153,3 +153,6 @@ body.custom-competition-bg{background-image:linear-gradient(#03101999,#031019da)
 @media(max-width:900px){.analytics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px) and (orientation:portrait){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-body{gap:13px}.analytics-filters button{font-size:10px}.analytics-card>strong{font-size:24px}.analytics-leader>strong{font-size:19px}.chart-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-label{font-size:17px}.chart-legend{font-size:10px}#tabs{width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}}
 @media(max-height:550px) and (orientation:landscape){.analytics-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* V15.2 stadium discovery */
+.stadium-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;max-height:48dvh;overflow:auto}.stadium-row .teamline{min-width:0;gap:5px}.stadium-row .teamname{white-space:normal;overflow-wrap:anywhere}.stadium-row .crest{width:25px;height:25px;flex-shrink:0}.stadium-row>strong{font-size:15px;color:#8ff3ad}.stadium-detail{font-size:11px;color:#9ed7bd;grid-column:1/-1;overflow-wrap:anywhere}
