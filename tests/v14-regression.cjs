@@ -149,7 +149,7 @@ const shirts=C.season('Camisas',2026,ac.teams,ac,1,true),sf=shirts.fixtures[0];
 sf.result=A.makeResult(sf,shirts.teams,{mode:'football',scores:[3,1],goals:[{who:0,own:false,minute:10,number:9},{who:0,own:false,minute:20,number:9},{who:0,own:true,minute:30,number:1},{who:1,own:false,minute:40,number:9}]});
 C.validateSeason(shirts);assert.equal(sf.result.goals[0].number,9);
 const sr=C.scorers(shirts);assert.equal(sr.rows.length,2);assert.equal(sr.rows[0].name,'Camisa 9');assert.equal(sr.rows[0].goals,2);assert.equal(sr.rows[1].goals,1);assert.equal(sr.own,1);assert.equal(sr.unknown,0);assert.ok(sr.rows[0].teamId!==sr.rows[1].teamId);
-shirts.teams.find(t=>t.id===sf.home).players.push({number:9,name:'Atacante'});assert.equal(C.scorers(shirts).rows[0].name,'Atacante');
+shirts.teams.find(t=>t.id===sf.home).players.find(p=>p.number===9).name='Atacante';assert.equal(C.scorers(shirts).rows[0].name,'Atacante');
 assert.equal(A.makeResult(sf,shirts.teams,{mode:'football',scores:[1,0],goals:[{who:0,own:false,minute:10,number:100}]}).goals[0].number,null);
 assert.equal(C.records([shirts]).best.scorer.value,2);
 assert.equal(C.scorers(C.resetSeasonResults(shirts).season).rows.length,0);
@@ -184,3 +184,16 @@ const stadiumBridge=fs.readFileSync(path.join(root,'arena/js/championship-bridge
 assert.ok(stadiumBridge.includes('await window.parent.ArenaManager.ensureStadium'));assert.ok(stadiumBridge.includes('grassMatch=Object.freeze(t)'));assert.ok(stadiumBridge.includes('if(!championship())return oldStart.call(this,e)'));
 assert.ok(manager.includes('C.assignStadium(s,f.home,proposal)'));assert.ok(app.includes('Estádios e gramados'));
 console.log('OK: gramados por mandante, sorteio original, persistência, reinício, backup e integração.');
+
+const formation=v=>C.formationNumbers({arena:{engine:{values:v}}});
+assert.equal(JSON.stringify(formation({teamSize:'1'})),'[1,9]');
+assert.equal(JSON.stringify(formation({teamSize:'2'})),'[1,9,10]');
+assert.equal(JSON.stringify(formation({teamSize:'3'})),'[1,9,10,7]');
+assert.equal(JSON.stringify(formation({teamSize:'7'})),'[1,9,10,7,11,8,6,5]');
+assert.equal(JSON.stringify(formation({teamSize:'2',matchKeepers:false})),'[9,10]');
+assert.equal(JSON.stringify(formation({mode:'classic',classicTeamSize:'2'})),'[9,10]');
+assert.equal(formation({mode:'toto',totoFormation:'433'}).length,11);
+const roster={players:[{number:9,name:'Atacante'}]};assert.equal(C.fillPlayers(roster,[1,9,10,7]),3);assert.equal(C.fillPlayers(roster,[1,9,10,7]),0);assert.equal(roster.players[0].name,'Atacante');
+assert.equal(JSON.stringify(A.allocate(roster.players,[{number:9},{number:10},{number:7},{number:1,keeper:true}])),'[9,10,7,1]');
+assert.ok(shirts.teams.every(t=>t.players.length===4));
+console.log('OK: formação automática, goleiro, nomes opcionais e camisas estáveis.');
