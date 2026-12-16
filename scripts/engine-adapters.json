@@ -10,7 +10,7 @@
     },
     {
       "old": "ails></div></section></div><script src=\"js/arena.js?v=12.16.0\"></script></body></html>",
-      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.1\"></script><script src=\"js/arena.js?v=12.16.0\"></script><script src=\"js/championship-bridge.js?v=15.2\"></script></body></html>"
+      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.3\"></script><script src=\"js/arena.js?v=12.16.0\"></script><script src=\"js/championship-bridge.js?v=15.3\"></script></body></html>"
     }
   ],
   "js/arena.js": [
