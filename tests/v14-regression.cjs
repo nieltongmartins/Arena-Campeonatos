@@ -197,3 +197,17 @@ const roster={players:[{number:9,name:'Atacante'}]};assert.equal(C.fillPlayers(r
 assert.equal(JSON.stringify(A.allocate(roster.players,[{number:9},{number:10},{number:7},{number:1,keeper:true}])),'[9,10,7,1]');
 assert.ok(shirts.teams.every(t=>t.players.length===4));
 console.log('OK: formação automática, goleiro, nomes opcionais e camisas estáveis.');
+
+const newStats={fouls:[3,2],foulsWon:[2,3],penalties:[1,0],penaltyGoals:[1,0],freeKickGoals:[0,1]};
+const disciplineSeason=C.clone(as),df=disciplineSeason.fixtures.find(f=>f.result);
+df.result=A.makeResult(df,disciplineSeason.teams,{mode:'football',scores:[1,1],goals:[{who:0,own:false,minute:10,number:9},{who:1,own:false,minute:20,number:10}],statistics:newStats});
+C.validateSeason(disciplineSeason);
+for(const [k,v] of Object.entries(newStats))assert.equal(JSON.stringify(df.result.statistics[k]),JSON.stringify(v));
+const disciplineSummary=Analytics.summarize(C,disciplineSeason);
+assert.equal(disciplineSummary.rows.reduce((n,t)=>n+(t.engine.fouls||0),0),5);
+assert.equal(disciplineSummary.rows.reduce((n,t)=>n+(t.engine.penaltyGoals||0),0),1);
+assert.equal(disciplineSummary.rows.reduce((n,t)=>n+(t.engine.freeKickGoals||0),0),1);
+assert.equal(disciplineSummary.rows.reduce((n,t)=>n+(t.samples.fouls||0),0),2);
+assert.ok(app.includes('Faltas cometidas × sofridas'));
+assert.ok(app.includes('Gols de falta direta'));
+console.log('OK: novas estatísticas de faltas e bolas paradas, cobertura de dados e compatibilidade.');
