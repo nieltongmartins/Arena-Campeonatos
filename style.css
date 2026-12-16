@@ -156,3 +156,11 @@ body.custom-competition-bg{background-image:linear-gradient(#03101999,#031019da)
 
 /* V15.2 stadium discovery */
 .stadium-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;max-height:48dvh;overflow:auto}.stadium-row .teamline{min-width:0;gap:5px}.stadium-row .teamname{white-space:normal;overflow-wrap:anywhere}.stadium-row .crest{width:25px;height:25px;flex-shrink:0}.stadium-row>strong{font-size:15px;color:#8ff3ad}.stadium-detail{font-size:11px;color:#9ed7bd;grid-column:1/-1;overflow-wrap:anywhere}
+
+/* V15.5 compact arena toolbar */
+#arenaSessionBar{flex-wrap:nowrap;gap:5px;padding-top:4px;padding-bottom:4px;min-width:0}
+#arenaSessionBar button{flex:0 0 auto;min-height:30px;padding:4px 7px;font-size:11px;line-height:1.15}
+#arenaSessionBar button[hidden]{display:none!important}
+#arenaSessionStatus{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,1.4vw,13px);line-height:1.2}
+.broadcast-progress.hero #configureEngine{grid-column:1/-1;grid-row:auto;border-radius:100px;min-height:38px;border-color:#7bb9cc}
+@media(max-width:600px){#arenaSessionBar{gap:4px}#arenaSessionBar button{font-size:10px;padding:4px 6px}#arenaBack span{display:none}#arenaBack{min-width:30px;font-size:18px!important}#arenaSessionStatus{font-size:10px}}
