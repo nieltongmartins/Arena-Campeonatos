@@ -34,5 +34,13 @@ retry.onclick=()=>saveResult();
 saveBtn.onclick=async()=>{if(!session||writing||saved)return;try{const data=A.template(frame.contentWindow.ArenaChampionship.template());writing=true;saveBtn.disabled=true;back.disabled=true;message('Salvando ajustes…');const x=session;await mutate(next=>{next.config.arena={...next.config.arena,engine:data};if(x.kind==='championship'){const s=next.seasons.find(t=>t.id===x.seasonId);if(!s)throw Error('Temporada não localizada.');s.configSnapshot.arena={...s.configSnapshot.arena,engine:C.clone(data)}}});message('✓ Ajustes da arena salvos em configurações'+(x.kind==='championship'?' e na temporada':''))}catch(e){message('Ajustes não salvos: '+e.message)}finally{writing=false;saveBtn.disabled=saved;back.disabled=false;if(pending&&!saved)saveResult()}};
 back.onclick=()=>{if(!session||writing)return;if(pending){if(!confirm('O resultado ainda não foi salvo. Sair descartará este resultado. Continuar?'))return}else if(!saved&&(session.kind==='championship'||frame.contentWindow.ArenaChampionship?.isPlaying())&&!confirm('Voltar sem registrar esta partida?'))return;endBatch();closeArena()};
 window.addEventListener('beforeunload',e=>{if(session?.kind==='championship'&&!saved){e.preventDefault();e.returnValue=''}});
-window.ArenaManager={launchMatch,friendly,receive,automatic};
+async function resetResults(seasonId,fixtureId,expected){
+ if(session||batch||writing)throw Error('Encerre a sessão da arena antes de excluir resultados.');
+ let info;
+ await mutate(next=>{const i=next.seasons.findIndex(s=>s.id===seasonId);if(i<0)throw Error('Campeonato não encontrado.');
+ const season=next.seasons[i];if(JSON.stringify([season.fixtures,season.history])!==expected)throw Error('Os jogos ou o histórico mudaram. Abra a confirmação novamente.');
+ info=C.resetSeasonResults(season,fixtureId);next.seasons[i]=info.season;});
+ return info;
+}
+window.ArenaManager={launchMatch,friendly,receive,automatic,resetResults};
 })();

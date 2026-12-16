@@ -40,4 +40,20 @@ ok(s.history.every(h=>h&&typeof h.at==='string'&&int(h.round,0,maxRounds(s))&&h.
 function progress(s){if(!isCup(s))return leagueProgress(s);const count=s.fixtures.filter(f=>f.result).length,total=cupTotal(s),next=s.fixtures.filter(f=>!f.result).sort((a,b)=>a.round-b.round)[0]||null;return {count,total,percent:count/total*100,next,round:next?.round||Math.max(1,...s.fixtures.map(f=>f.round))}}
 function champion(s){if(progress(s).count!==progress(s).total)return null;if(isCup(s))return winner(s.fixtures.find(f=>f.round===maxRounds(s)));const a=standings(s);return a[0]&&!a[0].tied?a[0].id:null}
 function records(seasons){const winners=new Map(),best={goals:null,scorer:null,biggest:null};const completed=[];for(const s of seasons){const id=champion(s),t=s.teams.find(x=>x.id===id);if(t){completed.push({season:s,team:t});const row=winners.get(id)||{team:t,count:0};row.count++;winners.set(id,row)}for(const f of s.fixtures.filter(f=>f.result)){const g=f.result.home+f.result.away,d=Math.abs(f.result.home-f.result.away);if(!best.goals||g>best.goals.value)best.goals={season:s,fixture:f,value:g};if(!best.biggest||d>best.biggest.value)best.biggest={season:s,fixture:f,value:d}}const top=scorers(s).rows[0];if(top&&(!best.scorer||top.goals>best.scorer.value))best.scorer={season:s,player:top,value:top.goals}}return {completed,titles:[...winners.values()].sort((a,b)=>b.count-a.count),best}}
-return {isCup,groupRounds,groupTable,cupSeason,advanceCup,winner,champion,records,validateBrand,VERSION,clone,uid,defaults,team,rules,validateConfig,fixture,generate,season,validateSeason,maxRounds,standings,progress,scorers};});
+
+// Reset only sporting results; keep season identity, roster, rules and scheduled fixtures.
+function resetSeasonResults(s,fixtureId=null){
+ validateSeason(s);const next=clone(s),all=fixtureId===null;
+ const target=all?null:next.fixtures.find(f=>f.id===fixtureId);
+ if(!all){ok(target,'Partida não encontrada');ok(target.result!==null,'Partida já está pendente')}
+ const cutoff=isCup(next)?(all?Math.max(1,groupRounds(next)):Math.max(groupRounds(next),target.round)):Infinity;
+ let removedFixtures=0,removedResults=0;
+ next.fixtures=next.fixtures.filter(f=>{
+   if(f.round>cutoff){removedFixtures++;if(f.result!==null)removedResults++;return false}
+   if((all||f.id===fixtureId)&&f.result!==null){f.result=null;removedResults++}
+   return true;
+ });
+ const removedHistory=next.history.length;next.history=[];
+ validateSeason(next);return {season:next,removedFixtures,removedResults,removedHistory};
+}
+return {resetSeasonResults,isCup,groupRounds,groupTable,cupSeason,advanceCup,winner,champion,records,validateBrand,VERSION,clone,uid,defaults,team,rules,validateConfig,fixture,generate,season,validateSeason,maxRounds,standings,progress,scorers};});
