@@ -27,7 +27,7 @@ grassStatus=function(){baseGrassStatus();const t=fixedGrass();if(t){$('grassStat
 grassStart=function(now){const t=fixedGrass();if(!t)return baseGrassStart(now);grassMatch=Object.freeze(t);grassLast=grassMatch;grassAnnounceUntil=now+5500;grassStatus()};
 const oldStart=$('start').onclick;
 $('start').onclick=async function(e){if(preparing||ended||starting||playing())return;if(!championship())return oldStart.call(this,e);if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout;starting=true;$('start').disabled=true;
-try{session.stadium=await window.parent.ArenaManager.ensureStadium(session.token,fixedGrass()||grassResolve(grassPrefs(),true));grassStatus();return await oldStart.call(this,e)}catch(err){$('notice').textContent='Não foi possível iniciar: '+err.message;if(session.automatic)throw err}finally{starting=false;if(!playing()&&!ended)$('start').disabled=false}};
+try{session.stadium=await window.parent.ArenaManager.ensureStadium(session.token,fixedGrass()||grassResolve(grassPrefs(),true),[0,1].map(i=>balls.filter(p=>p.i===i).map(p=>p.number)));grassStatus();return await oldStart.call(this,e)}catch(err){$('notice').textContent='Não foi possível iniciar: '+err.message;if(session.automatic)throw err}finally{starting=false;if(!playing()&&!ended)$('start').disabled=false}};
 
 window.ArenaChampionship={
  async prepare(data){if(session)throw Error('Arena já preparada');preparing=true;session=JSON.parse(JSON.stringify(data));try{

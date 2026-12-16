@@ -2,12 +2,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ArenaMatchCore=api})(globalThis,function bridgeFactory(){
  const keys=['possession','touches','shots','on','defense','posts','passes','assist','sprints','max'];
  function allocate(players,slots){
- const registered=players.map(p=>p.number),used=new Set(),reserved=new Set(registered),keeper=slots.findIndex(p=>p.keeper),out=Array(slots.length).fill(null);
- if(keeper>=0&&registered.length){const n=reserved.has(1)?1:registered.at(-1);out[keeper]=n;used.add(n)}
- const queue=registered.filter(n=>!used.has(n));
- for(let i=0;i<slots.length;i++){if(out[i]!==null||i===keeper)continue;if(queue.length){out[i]=queue.shift();used.add(out[i])}}
- for(let i=0;i<slots.length;i++){if(out[i]!==null)continue;let n=slots[i].number;if(!Number.isInteger(n)||n<1||n>99||used.has(n)||reserved.has(n)){n=Array.from({length:99},(_,j)=>j+1).find(x=>!used.has(x)&&!reserved.has(x))}if(n==null)throw Error('Sem número livre');out[i]=n;used.add(n)}
- return out;
+ // Engine numbers define the actual formation. Registry names never reorder shirts.
+ const used=new Set();return slots.map(slot=>{let n=slot.keeper?1:slot.number;if(!Number.isInteger(n)||n<1||n>99||used.has(n))n=Array.from({length:99},(_,i)=>i+1).find(x=>x!==1&&!used.has(x));if(n==null)throw Error('Sem número livre');used.add(n);return n});
  }
  function makeResult(f,teams,p){
  if(!p||!Array.isArray(p.scores)||p.scores.length!==2||!p.scores.every(n=>Number.isInteger(n)&&n>=0&&n<=999)||!Array.isArray(p.goals)||!['football','classic','toto'].includes(p.mode))throw Error('Resultado da arena inválido');
