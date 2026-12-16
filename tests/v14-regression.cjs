@@ -67,3 +67,21 @@ master.crest='';assert.equal(syncIdentity(identityState),0);assert.equal(linked.
 assert.equal(syncIdentity(identityState,[master.id]),1);assert.equal(linked.crest,'');
 assert.equal(JSON.stringify(identityState.seasons[0].fixtures),sportingBefore);
 console.log('OK: sincronização visual por ID, reparo inicial, remoção explícita e preservação de dados esportivos.');
+
+const cupConfig=C.defaults();
+cupConfig.teams=Array.from({length:8},(_,i)=>({id:'cup'+i,name:'Time '+i,short:'T0'+i,colors:['#123456','#ffffff'],crest:'',players:[]}));
+const cupFinish=(cup,penalty=true)=>{let n=0,round=0;while(C.progress(cup).next){const f=C.progress(cup).next;assert.ok(f.round>=round);round=f.round;const knockout=f.round>C.groupRounds(cup);f.result={home:0,away:0,goals:[],finishedAt:new Date().toISOString(),...(knockout?{penalties:[5,4]}:{})};C.advanceCup(cup);C.validateSeason(cup,{complete:true});if(++n>40)throw Error('Copa não terminou');}return n};
+const groupCup=C.cupSeason('Grupos',2026,cupConfig.teams,cupConfig,'groups',2);
+assert.equal(groupCup.fixtures.length,12);assert.equal(C.progress(groupCup).total,15);assert.equal(C.champion(groupCup),null);
+assert.equal(cupFinish(groupCup),15);assert.equal(C.progress(groupCup).percent,100);assert.equal(C.champion(groupCup),'cup0');
+const knockoutCup=C.cupSeason('Eliminatória',2026,cupConfig.teams,cupConfig,'knockout');
+assert.equal(knockoutCup.fixtures.length,4);assert.equal(cupFinish(knockoutCup),7);assert.equal(C.champion(knockoutCup),'cup0');
+const broken=C.cupSeason('Inválida',2026,cupConfig.teams,cupConfig,'knockout');broken.fixtures[0].result={home:0,away:0,goals:[],finishedAt:new Date().toISOString()};
+assert.throws(()=>C.validateSeason(broken),/pênaltis/);
+assert.throws(()=>C.cupSeason('Inválida',2026,cupConfig.teams.slice(0,6),cupConfig,'knockout'),/Mata-mata/);
+const wrong=C.clone(knockoutCup);wrong.fixtures.at(-1).home='cup7';assert.throws(()=>C.validateSeason(wrong),/inconsistente/);
+const rr=C.records([groupCup,knockoutCup]);assert.equal(rr.completed.length,2);assert.equal(rr.titles[0].count,2);
+const brand={accent:'#123456',subtitle:'Final',logo:'data:image/png;base64,AAAA',trophy:'',background:''};C.validateBrand(brand);assert.throws(()=>C.validateBrand({...brand,background:'https://example.org'}),/Imagem/);
+const restoredCup=C.clone(groupCup);restoredCup.brand=brand;C.validateSeason(restoredCup);assert.equal(C.champion(restoredCup),'cup0');
+const penResult=A.makeResult(knockoutCup.fixtures[0],knockoutCup.teams,{mode:'football',scores:[0,0],goals:[],penalties:[5,4]});assert.equal(JSON.stringify(penResult.penalties),'[5,4]');
+console.log('OK: copas completas, grupos, pênaltis, validação de chave, campeão, recordes e identidade visual.');
