@@ -268,3 +268,10 @@ assert.ok(audioBridge.includes('if(!ArenaAudio.context&&shared)audio=shared'));
 assert.ok(audioEngine.includes('get missingRequired()'));
 assert.ok(audioEngine.includes('master?.disconnect()'));
 console.log('OK: integration of automatic audio readiness, shared context, retry and cleanup.');
+
+assert.equal(A.template({version:5,values:{classicVisual:'neon3'},images:[null,null]}).values.classicVisual,'neon3');
+const neonConfig=C.defaults();neonConfig.preferences.visual='neon3';C.validateConfig(neonConfig);
+assert.ok(audioBridge.includes("['neon','neon2','neon3'].includes(session.visual)"));
+assert.ok(audioBridge.includes('ArenaAudio.recover(true)'));
+assert.ok(audioEngine.includes('async retryMissing(){await loadMissing(true)}'));
+console.log('OK: Neon 3 and native audio recovery integration.');
