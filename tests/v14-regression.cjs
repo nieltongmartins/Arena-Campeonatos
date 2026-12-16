@@ -275,3 +275,7 @@ assert.ok(audioBridge.includes("['neon','neon2','neon3'].includes(session.visual
 assert.ok(audioBridge.includes('ArenaAudio.recover(true)'));
 assert.ok(audioEngine.includes('async retryMissing(){await loadMissing(true)}'));
 console.log('OK: Neon 3 and native audio recovery integration.');
+
+assert.ok(manager.includes('id="applyEngineJson"'));
+assert.ok(manager.includes('await mutate(next=>applyEngineSettings(next,target?.id||null,data))'));
+assert.ok(manager.includes("const target=await applyImport(fd);openArena('settings'"));
