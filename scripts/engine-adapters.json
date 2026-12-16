@@ -1,0 +1,75 @@
+{
+  "index.html": [
+    {
+      "old": "-scale=1\" name=\"viewport\"/><title>Arena Futebol V12.14.9</title><link rel=\"stylesheet\" href=\"css",
+      "next": "-scale=1\" name=\"viewport\"/><title>Arena Campeonatos V14.1 — Arena</title><link rel=\"stylesheet\" href=\"css"
+    },
+    {
+      "old": "\">Neon 2 — field lines concept</option><option value=\"original\">Original — arena tradicional</option></select></label><label>Título da partida",
+      "next": "\">Neon 2 — field lines concept</option></select></label><label>Título da partida"
+    },
+    {
+      "old": "ails></div></section></div><script src=\"js/arena.js?v=12.14.9\"></script></body></html>",
+      "next": "ails></div></section></div><script src=\"../match-core.js?v=14.1\"></script><script src=\"js/arena.js?v=14.1\"></script><script src=\"js/championship-bridge.js?v=14.1\"></script></body></html>"
+    }
+  ],
+  "js/arena.js": [
+    {
+      "old": "llMass(),angle:0,omega:0,still:0};balls.push(ball);neutralKick(ball);}shooter=null;lastTouch=previousTouch=lastFieldTouch=null;lastFieldTouchByTeam=[null,null];}",
+      "next": "llMass(),angle:0,omega:0,still:0};balls.push(ball);neutralKick(ball);}shooter=null;lastTouch=previousTouch=lastFieldTouch=null;lastFieldTouchByTeam=[null,null];window.ArenaChampionship?.roster(balls);}"
+    },
+    {
+      "old": "function reset(){$('events').innerHTML='<div class=\"empty",
+      "next": "function reset(){window.ArenaChampionship?.reset();$('events').innerHTML='<div class=\"empty"
+    },
+    {
+      "old": "ouch={uid:a.uid,team:a.i,number:a.number};}if(!a.keeper){lastFieldTouch={uid:a.u",
+      "next": "ouch={uid:a.uid,team:a.i,number:a.number,keeper:!!a.keeper};}if(!a.keeper){lastFieldTouch={uid:a.u"
+    },
+    {
+      "old": "rdGoal(who,own,actor,number,scoredBall){goalStats(who,own,actor,number,scoredBal",
+      "next": "rdGoal(who,own,actor,number,scoredBall){window.ArenaChampionship?.goal(who,own,actor,number);goalStats(who,own,actor,number,scoredBal"
+    },
+    {
+      "old": "&&lastTouch?.team===h.owner&&lastTouch?.number===1&&previousTouch?.team===1-h.owner;if(keeperDeflection){actor=1-h.owner;own=false;}let rejected=own&&!validOwnGoal(actor);if(rejected)who=null;if(who!==null){scores[who]++;updateScore();recordGoal(who,own,actor,football?(keeperDeflection?previousTouch?.number:lastTouch?.number):($('classicTeamSize').value==='2'?b.number:null),b);$('notice').textConte",
+      "next": "&&lastTouch?.team===h.owner&&lastTouch?.keeper&&previousTouch?.team===1-h.owner;if(keeperDeflection){actor=1-h.owner;own=false;}let rejected=own&&!validOwnGoal(actor);if(rejected)who=null;if(who!==null){scores[who]++;updateScore();recordGoal(who,own,actor,football?(keeperDeflection?previousTouch?.number:lastTouch?.number):($('classicTeamSize').value==='2'||window.ArenaChampionship?.isChampionship()?b.number:null),b);$('notice').textConte"
+    },
+    {
+      "old": "howGroups();if(!v)syncNeonDiscOptions();}",
+      "next": "howGroups();if(!v)syncNeonDiscOptions();window.ArenaChampionship?.lock(v);}"
+    },
+    {
+      "old": " closeSummaryModal();lock(true);",
+      "next": " closeSummaryModal();lock(true);window.ArenaChampionship?.finish();"
+    },
+    {
+      "old": "lls.push(b);neutralKick(b);totoChoose();",
+      "next": "lls.push(b);neutralKick(b);totoChoose();window.ArenaChampionship?.roster(balls);"
+    },
+    {
+      "old": ".owner;const deflection=own&&lastTouch?.number===1&&previousTouch?.team===1-h.owner;if(def",
+      "next": ".owner;const deflection=own&&lastTouch?.keeper&&previousTouch?.team===1-h.owner;if(def"
+    },
+    {
+      "old": "let storageKey='arena-futebol-v5',savedBallSource=null;",
+      "next": "let storageKey='arena-campeonatos-engine-v5',savedBallSource=null;"
+    },
+    {
+      "old": "if(!$('neonCrestMode').value)$('neonCrestMode')",
+      "next": "if(!$('classicVisual').value)$('classicVisual').value='neon';if(!$('neonCrestMode').value)$('neonCrestMode')"
+    },
+    {
+      "old": "Visual(){return $('classicVisual').value;}",
+      "next": "Visual(){return $('classicVisual').value==='neon2'?'neon2':'neon';}"
+    },
+    {
+      "old": "function neonAbbr(i){const n=names[i].trim();return /^Time Azul$/i.",
+      "next": "function neonAbbr(i){const registered=window.ArenaChampionship?.short(i);if(registered)return registered;const n=names[i].trim();return /^Time Azul$/i."
+    },
+    {
+      "old": " try{const req=indexedDB.open('ArenaStudio12',1);req.onupgradeneeded=()=>req.result.",
+      "next": " try{const req=indexedDB.open('ArenaCampeonatosStudio14',1);req.onupgradeneeded=()=>req.result."
+    }
+  ],
+  "css/arena.css": []
+}
