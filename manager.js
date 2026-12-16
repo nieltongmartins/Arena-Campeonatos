@@ -6,7 +6,7 @@ const stop=$('arenaAutoStop'),intermission=$('autoIntermission'),countdown=$('au
 const overlay=$('arenaSession'),frame=$('arenaFrame'),status=$('arenaSessionStatus'),retry=$('arenaRetry'),back=$('arenaBack'),saveBtn=$('arenaSavePrefs');
 function message(t){status.textContent=t}
 function showRetry(v){retry.hidden=!v}
-function openArena(kind,teams,s=null,f=null){if(session)throw Error('Já há uma arena aberta.');if(!db)throw Error('Aguarde a inicialização do armazenamento.');const config=s?.configSnapshot||state.config;session={token:C.uid(),kind,automatic:!!batch,knockout:!!(s&&C.isCup(s)&&f.round>C.groupRounds(s)),title:s?.name||'ARENA CAMPEONATOS',teams:C.clone(teams),seasonId:s?.id||null,fixtureId:f?.id||null,template:C.clone(config.arena?.engine||null),visual:config.arena?.engine?.values?.classicVisual||config.preferences.visual};pending=null;writing=false;saved=false;showRetry(false);saveBtn.disabled=true;overlay.hidden=false;document.body.classList.add('arena-session-open');message('Carregando arena…');frame.hidden=false;frame.style.visibility='hidden';intermission.hidden=true;stop.hidden=!batch;stop.disabled=false;stop.textContent='Parar após esta partida';frame.src='arena/index.html?v=14.9&session='+encodeURIComponent(session.token);if(batch){const token=session.token;loadTimer=setTimeout(()=>{if(session?.token===token){endBatch('Tempo excedido ao carregar a arena.');message('Falha ao carregar. Volte ao campeonato para tentar novamente.')}},30000);}}
+function openArena(kind,teams,s=null,f=null){if(session)throw Error('Já há uma arena aberta.');if(!db)throw Error('Aguarde a inicialização do armazenamento.');const config=s?.configSnapshot||state.config;session={token:C.uid(),kind,stadium:s?C.clone(C.stadiumFor(s,f.home)):null,automatic:!!batch,knockout:!!(s&&C.isCup(s)&&f.round>C.groupRounds(s)),title:s?.name||'ARENA CAMPEONATOS',teams:C.clone(teams),seasonId:s?.id||null,fixtureId:f?.id||null,template:C.clone(config.arena?.engine||null),visual:config.arena?.engine?.values?.classicVisual||config.preferences.visual};pending=null;writing=false;saved=false;showRetry(false);saveBtn.disabled=true;overlay.hidden=false;document.body.classList.add('arena-session-open');message('Carregando arena…');frame.hidden=false;frame.style.visibility='hidden';intermission.hidden=true;stop.hidden=!batch;stop.disabled=false;stop.textContent='Parar após esta partida';frame.src='arena/index.html?v=15.2&session='+encodeURIComponent(session.token);if(batch){const token=session.token;loadTimer=setTimeout(()=>{if(session?.token===token){endBatch('Tempo excedido ao carregar a arena.');message('Falha ao carregar. Volte ao campeonato para tentar novamente.')}},30000);}}
 function launchMatch(id){const s=active(),f=s?.fixtures.find(x=>x.id===id);if(!f||f.result)throw Error('Partida não disponível.');openArena('championship',[teamBy(s,f.home),teamBy(s,f.away)],s,f)}
 function selectPending(s,scope,targetRound){return s.fixtures.filter(f=>!f.result&&(scope==='season'||f.round===targetRound)).sort((a,b)=>a.round-b.round)[0]||null}
 function clearTimers(){clearTimeout(timer);clearTimeout(loadTimer);timer=loadTimer=null}
@@ -42,5 +42,11 @@ async function resetResults(seasonId,fixtureId,expected){
  info=C.resetSeasonResults(season,fixtureId);next.seasons[i]=info.season;});
  return info;
 }
-window.ArenaManager={launchMatch,friendly,receive,automatic,resetResults};
+async function ensureStadium(token,proposal){
+ if(!session||session.token!==token||session.kind!=='championship'||saved||pending||writing)throw Error('Sessão indisponível para definir o gramado.');
+ const x=session;writing=true;back.disabled=true;saveBtn.disabled=true;
+ try{let stadium;await mutate(next=>{const s=next.seasons.find(t=>t.id===x.seasonId),f=s?.fixtures.find(t=>t.id===x.fixtureId);if(!s||!f||f.result||f.home!==x.teams[0].id||f.away!==x.teams[1].id)throw Error('Confronto indisponível.');stadium=C.assignStadium(s,f.home,proposal)});if(session!==x)throw Error('Sessão encerrada.');x.stadium=stadium;message('Estádio de '+x.teams[0].name+' · '+C.stadiumLabel(stadium));return C.clone(stadium)}
+ finally{writing=false;back.disabled=false;saveBtn.disabled=!!batch||saved}
+}
+window.ArenaManager={launchMatch,friendly,receive,automatic,resetResults,ensureStadium};
 })();
