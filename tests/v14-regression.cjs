@@ -85,3 +85,29 @@ const brand={accent:'#123456',subtitle:'Final',logo:'data:image/png;base64,AAAA'
 const restoredCup=C.clone(groupCup);restoredCup.brand=brand;C.validateSeason(restoredCup);assert.equal(C.champion(restoredCup),'cup0');
 const penResult=A.makeResult(knockoutCup.fixtures[0],knockoutCup.teams,{mode:'football',scores:[0,0],goals:[],penalties:[5,4]});assert.equal(JSON.stringify(penResult.penalties),'[5,4]');
 console.log('OK: copas completas, grupos, pênaltis, validação de chave, campeão, recordes e identidade visual.');
+
+const Analytics=require('../analytics.js'),Charts=require('../analytics-charts.js');
+for(const p of ['analytics.js','analytics-charts.js'])new vm.Script(fs.readFileSync(path.join(root,p),'utf8'),{filename:p});
+const ac=C.defaults();
+ac.teams=Array.from({length:4},(_,i)=>({id:'analytic'+i,name:'Time '+i,short:'A0'+i,colors:['#123456','#ffffff'],crest:'',players:[]}));
+const as=C.season('Analytics',2026,ac.teams,ac,1,true);
+const af=as.fixtures.filter(f=>f.round===1);
+af[0].result={home:3,away:1,goals:[],finishedAt:new Date().toISOString(),statistics:{shots:[6,2],possession:[60,40],max:[500,300]}};
+af[1].result={home:0,away:0,goals:[],finishedAt:new Date().toISOString()};
+const a2=as.fixtures.find(f=>f.round===2);a2.result={home:0,away:2,goals:[],finishedAt:new Date().toISOString(),statistics:{shots:[1,7],possession:[30,70],max:[200,600]}};
+const sum=Analytics.summarize(C,as);
+assert.equal(sum.games,3);assert.equal(sum.goals,6);assert.equal(sum.homeWins,1);assert.equal(sum.awayWins,1);assert.equal(sum.draws,1);
+assert.equal(sum.engineGames,2);assert.equal(sum.unknown,6);assert.equal(sum.rounds[0].goals,4);assert.equal(sum.rounds[1].goals,2);
+assert.equal(sum.rows.reduce((n,t)=>n+t.gp,0),6);assert.equal(sum.rows.reduce((n,t)=>n+t.gc,0),6);
+assert.equal(sum.rows.reduce((n,t)=>n+t.j,0),6);assert.equal(Analytics.leaders(sum.rows,t=>t.engine.max,'max',t=>!!t.samples.max).value,600);
+assert.equal(sum.largest.value,2);assert.equal(sum.highest.value,4);
+const ev=Analytics.evolution(C,as,ac.teams.map(t=>t.id),'position');
+assert.equal(JSON.stringify(ev.labels),'[1,2]');assert.equal(JSON.stringify(ev.partial),'[false,true]');
+assert.equal(ev.series.length,4);for(const line of ev.series){assert.equal(line.values[0],C.standings(as,f=>f.round<=1).find(t=>t.id===line.id).position)}
+assert.ok(Charts.line(ev,'position').includes('stroke-dasharray'));assert.ok(Charts.line(ev,'position').includes('Consultar valores por rodada'));
+const ep=Analytics.evolution(C,as,[ac.teams[0].id],'pts');assert.equal(ep.series[0].values[1],C.standings(as).find(t=>t.id===ac.teams[0].id).pts);
+const blank=C.season('Vazio',2026,ac.teams,ac,1,true),bs=Analytics.summarize(C,blank);assert.equal(bs.games,0);assert.equal(Analytics.leaders(bs.rows,t=>t.gp),null);assert.equal(Analytics.evolution(C,blank,[ac.teams[0].id]).labels.length,0);
+assert.equal(Analytics.evolution(C,knockoutCup,[knockoutCup.teams[0].id]).labels.length,0);
+const ge=Analytics.evolution(C,groupCup,[groupCup.teams[0].id]);assert.equal(ge.labels.length,C.groupRounds(groupCup));assert.equal(ge.maxPosition,4);
+assert.ok(Charts.distribution([{label:'Casa',value:1},{label:'Fora',value:1}]).includes('50%'));assert.ok(Charts.bars([{label:'R1',goals:4}],[{key:'goals',label:'Gols'}]).includes('Consultar valores'));
+console.log('OK: estatísticas, cobertura do motor, posições históricas, rodadas parciais, copas e gráficos.');
