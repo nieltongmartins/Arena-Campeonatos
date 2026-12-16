@@ -144,3 +144,14 @@ const knockAll=C.resetSeasonResults(knockoutCup);assert.equal(knockAll.removedRe
 assert.equal(C.progress(groupCup).count,15);assert.equal(C.progress(knockoutCup).count,7);
 assert.ok(app.includes("btn('delete-result','Excluir resultado'"));assert.ok(app.includes("Somente resultados das partidas (manter campeonato)"));assert.ok(manager.includes("JSON.stringify([season.fixtures,season.history])!==expected"));
 console.log('OK: reabertura individual, reinício de temporada, preservação da tabela, recálculo e regeneração de copas.');
+
+const shirts=C.season('Camisas',2026,ac.teams,ac,1,true),sf=shirts.fixtures[0];
+sf.result=A.makeResult(sf,shirts.teams,{mode:'football',scores:[3,1],goals:[{who:0,own:false,minute:10,number:9},{who:0,own:false,minute:20,number:9},{who:0,own:true,minute:30,number:1},{who:1,own:false,minute:40,number:9}]});
+C.validateSeason(shirts);assert.equal(sf.result.goals[0].number,9);
+const sr=C.scorers(shirts);assert.equal(sr.rows.length,2);assert.equal(sr.rows[0].name,'Camisa 9');assert.equal(sr.rows[0].goals,2);assert.equal(sr.rows[1].goals,1);assert.equal(sr.own,1);assert.equal(sr.unknown,0);assert.ok(sr.rows[0].teamId!==sr.rows[1].teamId);
+shirts.teams.find(t=>t.id===sf.home).players.push({number:9,name:'Atacante'});assert.equal(C.scorers(shirts).rows[0].name,'Atacante');
+assert.equal(A.makeResult(sf,shirts.teams,{mode:'football',scores:[1,0],goals:[{who:0,own:false,minute:10,number:100}]}).goals[0].number,null);
+assert.equal(C.records([shirts]).best.scorer.value,2);
+assert.equal(C.scorers(C.resetSeasonResults(shirts).season).rows.length,0);
+assert.ok(app.includes('Artilharia histórica por equipe e camisa'));assert.ok(app.includes('id="historyFilter"'));
+console.log('OK: artilharia sem cadastro, números por equipe, gols contra, histórico e exclusão.');
