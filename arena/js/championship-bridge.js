@@ -5,7 +5,7 @@ let session=null, goals=[], ended=false, loadedImages=[null,null], preparing=fal
 const identityIds=i=>['team'+i,'file'+i,'neonColor'+i,'neonColor'+i+'Second','neonColor'+i+'Third','neonTricolor'+i];
 const championship=()=>session?.kind==='championship';
 const configOnly=()=>session?.kind==='settings';
-const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil);
+const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil||ArenaAudio.waiting);
 function image(data){return new Promise((resolve,reject)=>{if(!data){resolve(null);return}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Escudo não pôde ser carregado'));im.src=data})}
 function enforce(){if(!session)return;
  if(!['neon','neon2'].includes($('classicVisual').value))$('classicVisual').value='neon';
