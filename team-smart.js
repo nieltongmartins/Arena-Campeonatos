@@ -2,21 +2,22 @@
 (function(){
 'use strict';
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-async function search(q){
- const api=new URL('https://pt.wikipedia.org/w/api.php');
- api.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:q+' futebol clube',gsrlimit:'8',prop:'pageimages',piprop:'original|thumbnail',pithumbsize:'600',pilicense:'any',format:'json',origin:'*'});
+async function search(q,{language='pt'}={}){
+ if(!['pt','en'].includes(language))throw Error('Idioma inválido.');
+ const api=new URL('https://'+language+'.wikipedia.org/w/api.php');
+ api.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:q+(language==='en'?' football club':' futebol clube'),gsrlimit:'8',prop:'pageimages',piprop:'original|thumbnail',pithumbsize:'600',pilicense:'any',format:'json',origin:'*'});
  const r=await fetch(api,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Busca indisponível.');
  const data=await r.json();if(data.error)throw Error(data.error.info);
- return Object.values(data.query?.pages||{}).filter(p=>p.original?.source||p.thumbnail?.source).sort((a,b)=>a.index-b.index).map(p=>({name:p.title,url:p.original?.source||p.thumbnail.source,thumb:p.thumbnail?.source||p.original.source,page:'https://pt.wikipedia.org/?curid='+p.pageid}));
+ return Object.values(data.query?.pages||{}).filter(p=>p.original?.source||p.thumbnail?.source).sort((a,b)=>a.index-b.index).map(p=>({name:p.title,url:p.original?.source||p.thumbnail.source,thumb:p.thumbnail?.source||p.original.source,page:'https://'+language+'.wikipedia.org/?curid='+p.pageid}));
 }
 function palette(data){
  const bins=new Map();for(let i=0;i<data.length;i+=4){if(data[i+3]<160)continue;const rgb=[data[i],data[i+1],data[i+2]],k=rgb.map(v=>Math.min(7,Math.floor(v/32))).join(',');const b=bins.get(k)||[0,0,0,0];b[0]++;for(let j=0;j<3;j++)b[j+1]+=rgb[j];bins.set(k,b);}
  const sorted=[...bins.values()].sort((a,b)=>b[0]-a[0]);const chosen=[];for(const b of sorted){const c=b.slice(1).map(v=>Math.round(v/b[0]));if(chosen.every(x=>Math.hypot(...x.map((v,i)=>v-c[i]))>75))chosen.push(c);if(chosen.length===3)break;}
  return chosen.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
 }
-async function process(source){
+async function process(source,maxSize=1024){
  const img=new Image();img.crossOrigin='anonymous';await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Tempo de carregamento excedido.')),15000);img.onload=()=>{clearTimeout(timer);resolve()};img.onerror=()=>{clearTimeout(timer);reject(Error('Imagem não acessível. Importe o arquivo manualmente.'))};img.src=source;});
- const scale=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);const crest=canvas.toDataURL('image/png');if(crest.length>=4000000)throw Error('Imagem grande demais.');const sample=document.createElement('canvas');sample.width=sample.height=128;const sc=sample.getContext('2d');sc.drawImage(canvas,0,0,128,128);return {crest,colors:palette(sc.getImageData(0,0,128,128).data),width:canvas.width,height:canvas.height,canvas};
+ const scale=Math.min(1,Math.min(1024,Math.max(128,maxSize))/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);const crest=canvas.toDataURL('image/png');if(crest.length>=4000000)throw Error('Imagem grande demais.');const sample=document.createElement('canvas');sample.width=sample.height=128;const sc=sample.getContext('2d');sc.drawImage(canvas,0,0,128,128);return {crest,colors:palette(sc.getImageData(0,0,128,128).data),width:canvas.width,height:canvas.height,originalWidth:img.naturalWidth,originalHeight:img.naturalHeight,canvas};
 }
 function mount(root,initial){
  const form=root.closest('form'),name=form.elements.name,short=form.elements.short,file=form.elements.crest,submit=form.querySelector('[type=submit]');let current=initial||'',processed=null,seq=0;
