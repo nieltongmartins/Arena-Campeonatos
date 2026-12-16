@@ -254,3 +254,17 @@ for(const [size,total,thirdCount,ko] of [[24,52,4,16],[32,64,0,16],[48,104,8,32]
 }
 assert.ok(app.includes('Copa do Mundo · 48 equipes'));assert.ok(app.includes('Melhores terceiros'));assert.ok(app.includes('Disputa do terceiro lugar'));
 console.log('OK: mundiais 24/32/48, melhores terceiros, chaves, bronze, reinício e persistência.');
+
+const audioBridge=fs.readFileSync(path.join(root,'arena/js/championship-bridge.js'),'utf8');
+const audioEngine=fs.readFileSync(path.join(root,'arena/js/arena.js'),'utf8');
+assert.ok(manager.includes('unlockAudio();batch='));
+assert.ok(manager.includes('const result=await api.prepareAudio()'));
+assert.ok(manager.indexOf('const result=await api.prepareAudio()')<manager.indexOf('await api.startAutomatic()'));
+assert.ok(manager.includes('audioWait=start;audioButton.hidden=false;return'));
+assert.ok(manager.includes('releaseArenaAudio();session=null'));
+assert.ok(audioBridge.includes("ctx.state!=='running'"));
+assert.ok(audioBridge.includes('ArenaAudio.retryMissing()'));
+assert.ok(audioBridge.includes('if(!ArenaAudio.context&&shared)audio=shared'));
+assert.ok(audioEngine.includes('get missingRequired()'));
+assert.ok(audioEngine.includes('master?.disconnect()'));
+console.log('OK: integration of automatic audio readiness, shared context, retry and cleanup.');
