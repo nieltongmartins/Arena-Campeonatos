@@ -8,7 +8,7 @@ const configOnly=()=>session?.kind==='settings';
 const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil||ArenaAudio.waiting);
 function image(data){return new Promise((resolve,reject)=>{if(!data){resolve(null);return}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Escudo não pôde ser carregado'));im.src=data})}
 function enforce(){if(!session)return;
- if(!['neon','neon2'].includes($('classicVisual').value))$('classicVisual').value='neon';
+ if(!['neon','neon2','neon3'].includes($('classicVisual').value))$('classicVisual').value='neon';
  if(championship()){if($('mode').value==='penalty')$('mode').value='football';$('extra').checked=false;$('penEnabled').checked=!!session.knockout;}
  for(let i=0;i<2;i++){const t=session.teams[i];if(!t)continue;$('team'+i).value=t.name;$('team'+i).oninput({target:$('team'+i)});for(let j=0;j<3;j++)$('neonColor'+i+['','Second','Third'][j]).value=t.colors[j]||'#ffffff';$('neonTricolor'+i).checked=t.colors.length===3;colors[i]=t.colors[0];if(loadedImages[i])setCrest(i,loadedImages[i]);else clearCrest(i)}
  neonRefs=[undefined,undefined];settings();syncNeonLayout();buildNeonCrowdSvg();grassStatus();draw();
@@ -20,7 +20,7 @@ function lockControls(v){if(!session)return;
  if(ended){$('start').disabled=true;$('reset').disabled=true;$('settingsPanel').hidden=true;for(const id of ['neonSettingsBtn','n2Settings','n2Play'])if($(id))$(id).disabled=true}
 }
 const oldRestore=restoreState;
-restoreState=async function(data){const clean=JSON.parse(JSON.stringify(data));if(clean.values&&!['neon','neon2'].includes(clean.values.classicVisual))clean.values.classicVisual='neon';await oldRestore(clean);if(session&&!preparing)enforce();};
+restoreState=async function(data){const clean=JSON.parse(JSON.stringify(data));if(clean.values&&!['neon','neon2','neon3'].includes(clean.values.classicVisual))clean.values.classicVisual='neon';await oldRestore(clean);if(session&&!preparing)enforce();};
 // The stadium is a season-owned value; the base engine remains responsible for drawing it.
 const baseGrassCurrent=grassCurrent,baseGrassStart=grassStart,baseGrassStatus=grassStatus;
 const fixedGrass=()=>{const t=session?.stadium;return championship()&&t?{pattern:t.pattern,palette:t.palette,contrast:t.contrast,texture:t.texture}:null};
@@ -35,9 +35,9 @@ window.ArenaChampionship={
  async prepare(data){if(session)throw Error('Arena já preparada');preparing=true;session=JSON.parse(JSON.stringify(data));try{
  loadedImages=await Promise.all(session.teams.map(t=>image(t?.crest)));
  if(session.template){await restoreState(session.template)}else if(championship())$('mode').value='football';
- $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value=session.title||'ARENA CAMPEONATOS';enforce();lockControls(false);if(configOnly()){$('settingsPanel').hidden=false;$('neonSettingsBtn').click();for(const id of ['start','n2Play','reset'])$(id).disabled=true;}
+ $('classicVisual').value=['neon','neon2','neon3'].includes(session.visual)?session.visual:'neon';$('neonTitle').value=session.title||'ARENA CAMPEONATOS';enforce();lockControls(false);if(configOnly()){$('settingsPanel').hidden=false;$('neonSettingsBtn').click();for(const id of ['start','n2Play','reset'])$(id).disabled=true;}
  }finally{preparing=false}},
- async prepareAudio(){if(!session?.automatic)return {ok:true};if((!opt.sound&&!opt.voice)||Number($('volume').value)===0)return {ok:true};const shared=window.parent.ArenaManager.getAudioContext(session.token);if(!ArenaAudio.context&&shared)audio=shared;let timer;try{const loaded=await Promise.race([ArenaAudio.init().then(async()=>{if(ArenaAudio.missingRequired.length)await ArenaAudio.retryMissing();return true}),new Promise(resolve=>timer=setTimeout(()=>resolve(false),25000))]);if(!loaded)return {ok:false,message:'Áudios ainda carregando. Toque em Ativar / tentar áudio para aguardar novamente.'};const ctx=ArenaAudio.context;if(!ctx||ctx.state!=='running')return {ok:false,message:'O navegador bloqueou o áudio. Toque em Ativar / tentar áudio.'};const missing=ArenaAudio.missingRequired;if(missing.length)return {ok:false,message:'Áudios essenciais ausentes: '+missing.join(', ')+'. Verifique a conexão e toque em Ativar / tentar áudio.'};return {ok:true}}finally{clearTimeout(timer)}},
+ async prepareAudio(){if(!session?.automatic)return {ok:true};if((!opt.sound&&!opt.voice)||Number($('volume').value)===0)return {ok:true};const shared=window.parent.ArenaManager.getAudioContext(session.token);if(!ArenaAudio.context&&shared)audio=shared;let timer;try{const loaded=await Promise.race([ArenaAudio.recover(true).then(async()=>{if(ArenaAudio.missingRequired.length)await ArenaAudio.retryMissing();return true}),new Promise(resolve=>timer=setTimeout(()=>resolve(false),25000))]);if(!loaded)return {ok:false,message:'Áudios ainda carregando. Toque em Ativar / tentar áudio para aguardar novamente.'};const ctx=ArenaAudio.context;if(!ctx||ctx.state!=='running')return {ok:false,message:'O navegador bloqueou o áudio. Toque em Ativar / tentar áudio.'};const missing=ArenaAudio.missingRequired;if(missing.length)return {ok:false,message:'Áudios essenciais ausentes: '+missing.join(', ')+'. Verifique a conexão e toque em Ativar / tentar áudio.'};return {ok:true}}finally{clearTimeout(timer)}},
  releaseAudio(){ArenaAudio.release()},
  async startAutomatic(){if(!championship()||!session.automatic||preparing||ended||playing())throw Error('Partida automática indisponível.');$('asMode').value='off';await $('start').onclick();if(!playing())throw Error('O motor não iniciou a partida.');},
  short(i){return session?.teams[i]?.short||null},

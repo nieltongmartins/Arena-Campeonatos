@@ -316,3 +316,67 @@ body.neon.neon2 #n2Nav #n2Settings{height:clamp(34px,4.8vh,52px);border-radius:1
 body.neon.neon2 #n2Nav #n2Settings svg{width:clamp(19px,2.1vw,28px);height:clamp(19px,2.1vw,28px)}
 @media(max-width:620px) and (orientation:portrait){body.neon.neon2 #neonHead{padding:10px 12px;gap:10px}body.neon.neon2 .neon-scoreboard{width:100%}body.neon.neon2 .neon-title strong{font-size:clamp(10px,3vw,17px);letter-spacing:.12em}body.neon.neon2 #n2Nav{width:100%;padding:0 10px}body.neon.neon2 #n2Nav button{flex:1 1 0;max-width:64px}}
 @media(orientation:landscape) and (max-height:520px){body.neon.neon2 #neonHead{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;grid-template-areas:'title score time';padding:4px 14px;gap:9px;min-height:40px}body.neon.neon2 .neon-title strong{font-size:clamp(10px,1.5vw,16px)}body.neon.neon2 .neon-scoreboard{padding:2px 4px}body.neon.neon2 .neon-side.a,body.neon.neon2 .neon-side.b{height:30px}body.neon.neon2 .neon-side strong{font-size:14px}body.neon.neon2 .neon-score{font-size:22px;padding:5px 12px}body.neon.neon2 #n2Nav #n2Settings{height:29px}}
+
+/* V12.17.0 — Neon 3 Cyber Stadium, separate skin; Neon 2 stays unchanged. */
+.n3-only,.n3-nav-label,.n3-pause-icon{display:none!important}
+body.neon.neon3 .layout>.arena{background:#030d13}
+body.neon.neon3 #n2Frame{display:none}
+body.neon.neon3 #neonHead{padding:clamp(9px,1.5vh,18px) clamp(14px,3vw,38px);gap:clamp(7px,1.2vh,15px);background:linear-gradient(155deg,#04141b,#061d24);border-radius:0 0 5px 5px;border-bottom:1px solid #64c7c599;box-shadow:0 5px 18px #0009}
+body.neon.neon3 .neon-title strong{font-weight:850;letter-spacing:.18em}
+body.neon.neon3 .neon-scoreboard{width:min(100%,1050px)}
+body.neon.neon3 .neon-side.a,body.neon.neon3 .neon-side.b{border-radius:clamp(15px,3vw,28px);background:linear-gradient(145deg,#0c2830,#041219) padding-box,var(--hud-rail,linear-gradient(90deg,var(--hud-edge),#fff,var(--hud-edge))) border-box;box-shadow:0 0 13px var(--hud-glow,#30ff7040),inset 0 0 9px #031015}
+body.neon.neon3 .neon-score{background:linear-gradient(145deg,#123840,#061a22);border-color:#88f6e9;border-bottom-color:#39ff7f;box-shadow:0 0 15px #42ffd455}
+body.neon.neon3 .arena-viewport{background:#030c12;flex:1 1 0;min-height:0;overflow:hidden}
+body.neon.neon3 .arena-viewport canvas{position:absolute;inset:0;transform:none;width:100%;height:100%;aspect-ratio:auto;object-fit:fill;max-width:none;max-height:none}
+body.neon.neon3.n3-projection .arena-viewport canvas{object-fit:contain}
+body.neon.neon3 #neonFoot{padding:5px 0 max(7px,env(safe-area-inset-bottom));min-height:clamp(62px,9.4vh,98px);background:linear-gradient(165deg,#09232c,#020c12);border-top:1px solid #4c9b9e88;box-shadow:0 -4px 18px #0009}
+body.neon.neon3 #n2Nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:min(100%,850px);max-width:100%;padding:0 4px}
+body.neon.neon3 #n2Nav::before{display:none}
+body.neon.neon3 #n2Nav button{width:100%;max-width:none;height:clamp(55px,8.2vh,86px);transform:none;border-radius:15px;background:linear-gradient(155deg,#0c242d,#041016);border:1px solid #183a46;color:#eaffff;display:flex!important;flex-direction:column;gap:4px;justify-content:center;align-items:center;padding:4px 2px}
+body.neon.neon3 #n2Nav button svg{transform:none;width:clamp(22px,4.6vw,35px);height:clamp(22px,4.6vw,35px)}
+body.neon.neon3 #n2Nav .n3-nav-label{display:block!important;font:750 clamp(8px,1.8vw,13px)/1.15 system-ui;letter-spacing:.02em;color:inherit}
+body.neon.neon3 #n2Nav #n2Field{order:1;color:#50ff82;border-color:#34fa6d;box-shadow:inset 0 0 14px #12ff4630,0 0 12px #12ff4630}
+body.neon.neon3 #n2Nav #n3Tactics{order:2}
+body.neon.neon3 #n2Nav #n2Play{order:3;justify-self:center;align-self:center;width:clamp(46px,12vw,76px);height:clamp(46px,12vw,76px);border-radius:50%;border:2px solid #63ffa9;box-shadow:0 0 14px #2aff6c75,inset 0 0 16px #2aff6c22;background:radial-gradient(circle,#12343d,#031218)}
+body.neon.neon3 #n2Nav #n2Play.n3-playing>svg:not(.n3-pause-icon){display:none}
+body.neon.neon3 #n2Nav #n2Play.n3-playing>.n3-pause-icon{display:block!important}
+body.neon.neon3 #n2Nav #n2Stats{order:4}
+body.neon.neon3 #n2Nav #n2Teams{order:5}
+body.neon.neon3 #n2Nav #n2History,body.neon.neon3 #n2Nav #n2Settings{display:none!important}
+body.neon.neon3 #n2Nav button:disabled{opacity:.45}
+body.neon.neon3 .n3-tactic-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #28515b;padding:8px;color:#d9f7f5;font-size:13px}
+@media(max-width:620px) and (orientation:portrait){body.neon.neon3 #neonHead{padding:10px 12px;gap:8px}body.neon.neon3 .neon-title strong{font-size:clamp(10px,3.1vw,17px);letter-spacing:.11em}body.neon.neon3 #neonFoot{min-height:62px}body.neon.neon3 #n2Nav{padding:0 3px}body.neon.neon3 .neon-side.a,body.neon.neon3 .neon-side.b{height:34px}}
+@media(orientation:landscape) and (max-height:520px){body.neon.neon3 #neonHead{padding:4px 14px;gap:7px}body.neon.neon3 #neonFoot{min-height:38px;padding:2px 0}body.neon.neon3 #n2Nav button{height:35px;gap:2px;flex-direction:row}body.neon.neon3 #n2Nav button svg{width:18px;height:18px}body.neon.neon3 #n2Nav #n2Play{width:34px;height:34px}body.neon.neon3 #n2Nav .n3-nav-label{font-size:9px}}
+
+/* V12.17.1: Neon 3 visual controls and restrained broadcast framing. */
+#n3VisualGroup[hidden]{display:none!important}
+#n3VisualGroup{border:1px solid #3b927d66;border-radius:10px;padding:10px;margin:12px 0;background:#0b242b}
+#n3VisualGroup legend{color:#a5f3cf;font-weight:700}
+#n3VisualGroup label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:10px 0}
+#n3VisualGroup output{color:#a5ffd0;font-variant-numeric:tabular-nums}
+#n3VisualGroup input[type=range]{grid-column:1/-1;width:100%;accent-color:#35ef87}
+body.neon.neon3 .arena-viewport{background:radial-gradient(ellipse at 50% 55%,#0a2229,#030c12 73%)}
+body.neon.neon3 #neonHead{box-shadow:0 5px 22px #000a,inset 0 -1px 0 #53c9bd44}
+body.neon.neon3 #neonFoot{box-shadow:0 -4px 18px #000b,inset 0 1px 0 #63a9a744}
+
+/* V12.17.2 — five direct actions in Neon 3; no change to Neon 2. */
+body.neon.neon3 #n2Nav #n3Tactics,body.neon.neon3 #n2Nav #n2Teams{display:none!important}
+body.neon.neon3 #n2Nav #n3Reset{display:flex!important;order:2}
+body.neon.neon3 #n2Nav #n2Settings{display:flex!important;order:5;transform:none;width:100%;height:clamp(55px,8.2vh,86px);border-radius:15px;padding:4px 2px}
+body.neon.neon3 #n2Nav #n2Settings svg{transform:none;width:clamp(22px,4.6vw,35px);height:clamp(22px,4.6vw,35px)}
+@media(orientation:landscape) and (max-height:520px){body.neon.neon3 #n2Nav #n2Settings{height:35px;flex-direction:row}body.neon.neon3 #n2Nav #n2Settings svg{width:18px;height:18px}}
+
+/* V12.17.5 — Neon 2: same five actions as Neon 3, angular styling preserved. */
+body.neon.neon2:not(.neon3) #n2Nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,680px);gap:clamp(3px,1vw,10px);padding:0 12px}
+body.neon.neon2:not(.neon3) #n2Nav button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;max-width:none;height:clamp(38px,5.8vh,62px);padding:3px 2px}
+body.neon.neon2:not(.neon3) #n2Nav .n3-nav-label{display:block!important;font:750 clamp(7px,1.8vw,11px)/1.1 system-ui;transform:skew(17deg)}
+body.neon.neon2:not(.neon3) #n2Nav #n2Field{order:1;color:#50ff82;border-color:#34fa6d}
+body.neon.neon2:not(.neon3) #n2Nav #n3Reset{display:flex!important;order:2}
+body.neon.neon2:not(.neon3) #n2Nav #n2Play{order:3;color:#65ffa4;border-color:#35df82}
+body.neon.neon2:not(.neon3) #n2Nav #n2Play.n3-playing>svg:not(.n3-pause-icon){display:none}
+body.neon.neon2:not(.neon3) #n2Nav #n2Play.n3-playing>.n3-pause-icon{display:block!important}
+body.neon.neon2:not(.neon3) #n2Nav #n2Stats{order:4}
+body.neon.neon2:not(.neon3) #n2Nav #n2Settings{order:5;height:clamp(38px,5.8vh,62px)}
+body.neon.neon2:not(.neon3) #n2Nav #n2History,body.neon.neon2:not(.neon3) #n2Nav #n2Teams,body.neon.neon2:not(.neon3) #n2Nav #n3Tactics{display:none!important}
+body.neon.neon2:not(.neon3) #n2Nav button:disabled{opacity:.45}
+@media(orientation:landscape) and (max-height:520px){body.neon.neon2:not(.neon3) #n2Nav button,body.neon.neon2:not(.neon3) #n2Nav #n2Settings{height:30px;flex-direction:row;gap:3px}body.neon.neon2:not(.neon3) #n2Nav .n3-nav-label{font-size:8px}}
