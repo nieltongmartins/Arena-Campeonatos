@@ -2,7 +2,7 @@
   "index.html": [
     {
       "old": "-scale=1\" name=\"viewport\"/><title>Arena Futebol V12.17.6</title><link rel=\"stylesheet\" href=\"css",
-      "next": "-scale=1\" name=\"viewport\"/><title>Arena Campeonatos V15.7.1 — Arena</title><link rel=\"stylesheet\" href=\"css"
+      "next": "-scale=1\" name=\"viewport\"/><title>Arena Campeonatos V15.7.2 — Arena</title><link rel=\"stylesheet\" href=\"css"
     },
     {
       "old": "<option value=\"original\">Original — arena tradicional</option>",
@@ -10,7 +10,7 @@
     },
     {
       "old": "ails></div></section></div><script src=\"js/arena.js?v=12.17.6\"></script></body></html>",
-      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.7.1\"></script><script src=\"js/arena.js?v=15.7.1\"></script><script src=\"js/championship-bridge.js?v=15.7.1\"></script></body></html>"
+      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.7.2\"></script><script src=\"js/arena.js?v=15.7.2\"></script><script src=\"js/championship-bridge.js?v=15.7.2\"></script></body></html>"
     }
   ],
   "js/arena.js": [

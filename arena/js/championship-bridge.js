@@ -31,6 +31,9 @@ const oldStart=$('start').onclick;
 $('start').onclick=async function(e){if(configOnly()||preparing||ended||starting||playing())return;if(!championship())return oldStart.call(this,e);if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout;starting=true;$('start').disabled=true;
 try{session.stadium=await window.parent.ArenaManager.ensureStadium(session.token,fixedGrass()||grassResolve(grassPrefs(),true),[0,1].map(i=>balls.filter(p=>p.i===i).map(p=>p.number)));grassStatus();return await oldStart.call(this,e)}catch(err){$('notice').textContent='Não foi possível iniciar: '+err.message;if(session.automatic)throw err}finally{starting=false;if(!playing()&&!ended)$('start').disabled=false}};
 
+// Both save buttons must persist to the same season/global record.
+$('savePrefs').onclick=async()=>{if(!session)return;const button=$('savePrefs');button.disabled=true;try{await window.parent.ArenaManager.saveSettings(session.token);backupMessage('Configurações salvas no campeonato / padrão selecionado.')}catch(e){backupMessage('Não foi possível salvar: '+e.message)}finally{button.disabled=false}};
+$('restorePrefs').onclick=async()=>{if(!session)return;try{const data=window.parent.ArenaManager.savedSettings(session.token);if(!data)throw Error('Nenhuma configuração salva neste escopo.');await restoreState(data);lockControls(false);backupMessage('Configuração salva restaurada.')}catch(e){backupMessage('Não foi possível restaurar: '+e.message)}};
 window.ArenaChampionship={
  async prepare(data){if(session)throw Error('Arena já preparada');preparing=true;session=JSON.parse(JSON.stringify(data));try{
  loadedImages=await Promise.all(session.teams.map(t=>image(t?.crest)));
