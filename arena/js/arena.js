@@ -2691,7 +2691,7 @@ const ArenaAudio=(()=>{
  function penSave(){danger=null;if(buffers.penSave&&live)narrate(['penSave'],2,3500);else save();}
  function penOut(){danger=null;if(buffers.penOut&&live)narrate(['penOut'],2,3500);}
  function penPost(){danger=null;if(buffers.penPost&&live)narrate(['penPost'],2,3500);}
- return {init,reset,start,effect,strongShot,strongShotKey,intercept,longPass,goal,touch,header,save,penSave,penOut,penPost,nearFoul,boundary,afterBoundary,afterGoalNarration,replayIntro,tick,mix,record,detach,get waiting(){return waiting},get whistleDuration(){return buffers.whistle?.duration??1.34},get log(){return log.slice()},get count(){return Object.keys(buffers).length},get bed(){return !!bed},get context(){return ctx}};
+ return {init,reset,release(){reset();try{master?.disconnect()}catch(e){}},get missingRequired(){const wanted=[];if(opt.sound&&Number($('volume').value)>0){if(value('audioCrowd')>0)wanted.push('crowd');if(value('audioWhistle')>0)wanted.push('whistle');if(value('audioBounce')>0)wanted.push('bounce')}if(opt.voice&&Number($('volume').value)>0&&value('audioVoice')>0)wanted.push('start','half','end','goal1','goal2');return wanted.filter(k=>!buffers[k])},start,effect,strongShot,strongShotKey,intercept,longPass,goal,touch,header,save,penSave,penOut,penPost,nearFoul,boundary,afterBoundary,afterGoalNarration,replayIntro,tick,mix,record,detach,get waiting(){return waiting},get whistleDuration(){return buffers.whistle?.duration??1.34},get log(){return log.slice()},get count(){return Object.keys(buffers).length},get bed(){return !!bed},get context(){return ctx}};
 })();
 
 const audioResetBase=reset;reset=function(){restartWhistle=null;ArenaAudio.reset();return audioResetBase();};$('reset').onclick=reset;
