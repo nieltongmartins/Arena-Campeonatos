@@ -1,16 +1,16 @@
 {
   "index.html": [
     {
-      "old": "-scale=1\" name=\"viewport\"/><title>Arena Futebol V12.16.13</title><link rel=\"stylesheet\" href=\"css",
-      "next": "-scale=1\" name=\"viewport\"/><title>Arena Campeonatos V15.4 — Arena</title><link rel=\"stylesheet\" href=\"css"
+      "old": "-scale=1\" name=\"viewport\"/><title>Arena Futebol V12.17.5</title><link rel=\"stylesheet\" href=\"css",
+      "next": "-scale=1\" name=\"viewport\"/><title>Arena Campeonatos V15.7 — Arena</title><link rel=\"stylesheet\" href=\"css"
     },
     {
-      "old": "\" selected>Neon 2 — field lines concept</option><option value=\"original\">Original — arena tradicional</option></select></label><label>Título da partida",
-      "next": "\" selected>Neon 2 — field lines concept</option></select></label><label>Título da partida"
+      "old": "<option value=\"original\">Original — arena tradicional</option>",
+      "next": ""
     },
     {
-      "old": "ails></div></section></div><script src=\"js/arena.js?v=12.16.13\"></script></body></html>",
-      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.4\"></script><script src=\"js/arena.js?v=15.6.1\"></script><script src=\"js/championship-bridge.js?v=15.6.1\"></script></body></html>"
+      "old": "ails></div></section></div><script src=\"js/arena.js?v=12.17.5\"></script></body></html>",
+      "next": "ails></div></section></div><script src=\"../match-core.js?v=15.7\"></script><script src=\"js/arena.js?v=15.7\"></script><script src=\"js/championship-bridge.js?v=15.7\"></script></body></html>"
     }
   ],
   "js/arena.js": [
@@ -71,8 +71,12 @@
       "next": " try{const req=indexedDB.open('ArenaCampeonatosStudio14',1);req.onupgradeneeded=()=>req.result."
     },
     {
-      "old": "return {init,reset,start,effect,strongShot,strongShotKey",
-      "next": "return {init,reset,release(){reset();try{master?.disconnect()}catch(e){}},async retryMissing(){await ready;if(!ctx)return;const missing=this.missingRequired;if(!missing.length)return;if(!this.retryWork)this.retryWork=Promise.all(missing.map(async k=>{try{const response=await fetch(ARENA_AUDIO_ASSETS[k],{cache:'reload'});if(!response.ok)throw Error('HTTP '+response.status);let buffer=await ctx.decodeAudioData(await response.arrayBuffer());buffers[k]=k==='crowd'?seamless(buffer):buffer}catch(e){console.warn('Arena Audio: '+k,e)}})).finally(()=>{this.retryWork=null});await this.retryWork},get missingRequired(){const wanted=[];if(opt.sound&&Number($('volume').value)>0){if(value('audioCrowd')>0)wanted.push('crowd');if(value('audioWhistle')>0)wanted.push('whistle');if(value('audioBounce')>0)wanted.push('bounce')}if(opt.voice&&Number($('volume').value)>0&&value('audioVoice')>0)wanted.push('start','half','end','goal1','goal2');return wanted.filter(k=>!buffers[k])},start,effect,strongShot,strongShotKey"
+      "old": "return {init,recover,reset,start,effect,strongShot,strongShotKey",
+      "next": "return {init,recover,reset,release(){reset();try{master?.disconnect()}catch(e){}},async retryMissing(){await loadMissing(true)},get missingRequired(){const wanted=[];if(opt.sound&&Number($('volume').value)>0){if(value('audioCrowd')>0)wanted.push('crowd');if(value('audioWhistle')>0)wanted.push('whistle');if(value('audioBounce')>0)wanted.push('bounce')}if(opt.voice&&Number($('volume').value)>0&&value('audioVoice')>0)wanted.push('start','half','end','goal1','goal2');return wanted.filter(k=>!buffers[k])},start,effect,strongShot,strongShotKey"
+    },
+    {
+      "old": "ctx.addEventListener?.('statechange',()=>{updateAudioStatus();if(ctx.state==='running'&&live){startBed(session);mix();}});",
+      "next": "const onState=()=>{updateAudioStatus();if(ctx.state==='running'&&live){startBed(session);mix();}};ctx.addEventListener?.('statechange',onState);window.addEventListener('pagehide',()=>ctx?.removeEventListener?.('statechange',onState),{once:true});"
     }
   ],
   "css/arena.css": []
