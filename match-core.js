@@ -15,7 +15,7 @@
  const goals=p.goals.map(g=>{if(![0,1].includes(g.who)||typeof g.own!=='boolean'||!Number.isInteger(g.minute)||g.minute<0||g.minute>90)throw Error('Evento de gol inválido');counts[g.who]++;const t=teams.find(t=>t.id===ids[g.own?1-g.who:g.who]);return{minute:g.minute,teamId:ids[g.who],number:t?.players.some(x=>x.number===g.number)?g.number:null,ownGoal:g.own}});
  if(counts.some((n,i)=>n!==p.scores[i]))throw Error('Placar e eventos de gol não conferem; resultado não gravado.');
  const statistics={};for(const k of keys){const v=p.statistics?.[k];if(Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0))statistics[k]=v.map(x=>Math.round(x*100)/100)}
- return{home:p.scores[0],away:p.scores[1],goals,finishedAt:new Date().toISOString(),mode:p.mode,statistics,source:'arena-v14.1'};
+ return{home:p.scores[0],away:p.scores[1],...(p.penalties?{penalties:p.penalties.slice()}:{}),goals,finishedAt:new Date().toISOString(),mode:p.mode,statistics,source:'arena-v14.1'};
  }
  function template(data){const copy=JSON.parse(JSON.stringify(data));if(copy.version!==5||!copy.values||typeof copy.values!=='object')throw Error('Configuração da arena inválida');for(const k of Object.keys(copy.values))if(/^(team[01]|neonColor[01](Second|Third)?|neonTricolor[01])$/.test(k))delete copy.values[k];copy.images=[null,null];if(!['neon','neon2'].includes(copy.values.classicVisual))copy.values.classicVisual='neon';return copy}
  return{allocate,makeResult,template,keys};
