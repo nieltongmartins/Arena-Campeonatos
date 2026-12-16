@@ -1,0 +1,27 @@
+/* Arena Campeonatos V14.1 — controller */
+(function(){
+'use strict';
+const A=ArenaMatchCore;let session=null, pending=null, writing=false, saved=false;
+const overlay=$('arenaSession'),frame=$('arenaFrame'),status=$('arenaSessionStatus'),retry=$('arenaRetry'),back=$('arenaBack'),saveBtn=$('arenaSavePrefs');
+function message(t){status.textContent=t}
+function showRetry(v){retry.hidden=!v}
+function openArena(kind,teams,s=null,f=null){if(session)throw Error('Já há uma arena aberta.');if(!db)throw Error('Aguarde a inicialização do armazenamento.');const config=s?.configSnapshot||state.config;session={token:C.uid(),kind,teams:C.clone(teams),seasonId:s?.id||null,fixtureId:f?.id||null,template:C.clone(config.arena?.engine||null),visual:config.arena?.engine?.values?.classicVisual||config.preferences.visual};pending=null;writing=false;saved=false;showRetry(false);saveBtn.disabled=true;overlay.hidden=false;document.body.classList.add('arena-session-open');message('Carregando arena…');frame.hidden=false;frame.style.visibility='hidden';frame.src='arena/index.html?v=14.1';}
+function launchMatch(id){const s=active(),f=s?.fixtures.find(x=>x.id===id);if(!f||f.result)throw Error('Partida não disponível.');openArena('championship',[teamBy(s,f.home),teamBy(s,f.away)],s,f)}
+function friendly(){const choices=[['','Personalizar na arena'],...all().map(t=>[t.id,t.name])];modal('Partida avulsa',choose('home','Equipe 1',choices,'')+choose('away','Equipe 2',choices,'')+'<p class="muted">Não altera a classificação. Todos os modos estão disponíveis.</p>',async fd=>{const a=fd.get('home'),b=fd.get('away');if(a&&a===b)throw Error('Escolha equipes diferentes.');openArena('friendly',[all().find(t=>t.id===a)||null,all().find(t=>t.id===b)||null])},'Abrir arena')}
+frame.addEventListener('load',async()=>{if(!session||frame.getAttribute('src')==='about:blank')return;const token=session.token;try{const api=frame.contentWindow.ArenaChampionship;if(!api)throw Error('Motor não carregou. Atualize a página.');await api.prepare(session);if(session?.token!==token)return;frame.style.visibility='visible';saveBtn.disabled=false;message(session.kind==='championship'?'Campeonato · resultado automático':'Partida avulsa · sem efeito na tabela')}catch(e){if(session?.token===token)message('Falha ao abrir: '+e.message)}});
+async function mutate(fn){
+ await saveQueue.catch(()=>{});
+ const snapshot=await new Promise((resolve,reject)=>{const t=db.transaction('data','readwrite'),store=t.objectStore('data'),q=store.get('state');let result,err;t.oncomplete=()=>resolve(result);t.onerror=()=>reject(err||t.error);t.onabort=()=>reject(err||t.error||Error('Gravação interrompida'));q.onsuccess=()=>{try{result=C.clone(q.result||state);fn(result);validState(result);store.put(result,'state')}catch(e){err=e;t.abort()}}});
+ state=snapshot;$('saveStatus').textContent='✓ Salvo às '+new Date().toLocaleTimeString('pt-BR');await writeFolder(snapshot);return snapshot;
+}
+async function saveResult(){if(!session||!pending||writing||saved)return;writing=true;back.disabled=true;retry.disabled=true;message('Salvando resultado…');try{
+ const x=session,raw=pending;await mutate(next=>{const s=next.seasons.find(t=>t.id===x.seasonId),f=s?.fixtures.find(t=>t.id===x.fixtureId);if(!s||!f)throw Error('Partida não localizada na temporada.');if(f.result)throw Error('Partida já tem resultado. Nenhum placar foi substituído.');if(f.home!==x.teams[0].id||f.away!==x.teams[1].id)throw Error('Confronto foi alterado.');f.result=A.makeResult(f,s.teams,raw);next.active=s.id;});
+ saved=true;pending=null;showRetry(false);saveBtn.disabled=true;tab='rank';render();message('✓ Resultado salvo · classificação atualizada');
+ }catch(e){message('Resultado não salvo: '+e.message);showRetry(true)}finally{writing=false;back.disabled=false;retry.disabled=false}}
+function receive(token,payload){if(!session||token!==session.token||session.kind!=='championship'||pending||saved)return;pending=C.clone(payload);saveResult()}
+retry.onclick=()=>saveResult();
+saveBtn.onclick=async()=>{if(!session||writing||saved)return;try{const data=A.template(frame.contentWindow.ArenaChampionship.template());writing=true;saveBtn.disabled=true;back.disabled=true;message('Salvando ajustes…');const x=session;await mutate(next=>{next.config.arena={...next.config.arena,engine:data};if(x.kind==='championship'){const s=next.seasons.find(t=>t.id===x.seasonId);if(!s)throw Error('Temporada não localizada.');s.configSnapshot.arena={...s.configSnapshot.arena,engine:C.clone(data)}}});message('✓ Ajustes da arena salvos em configurações'+(x.kind==='championship'?' e na temporada':''))}catch(e){message('Ajustes não salvos: '+e.message)}finally{writing=false;saveBtn.disabled=saved;back.disabled=false;if(pending&&!saved)saveResult()}};
+back.onclick=()=>{if(!session||writing)return;if(pending){if(!confirm('O resultado ainda não foi salvo. Sair descartará este resultado. Continuar?'))return}else if(!saved&&(session.kind==='championship'||frame.contentWindow.ArenaChampionship?.isPlaying())&&!confirm('Voltar sem registrar esta partida?'))return;session=null;pending=null;frame.src='about:blank';frame.hidden=true;overlay.hidden=true;document.body.classList.remove('arena-session-open');render()};
+window.addEventListener('beforeunload',e=>{if(session?.kind==='championship'&&!saved){e.preventDefault();e.returnValue=''}});
+window.ArenaManager={launchMatch,friendly,receive};
+})();
