@@ -8,7 +8,7 @@ const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAni
 function image(data){return new Promise((resolve,reject)=>{if(!data){resolve(null);return}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Escudo não pôde ser carregado'));im.src=data})}
 function enforce(){if(!session)return;
  if(!['neon','neon2'].includes($('classicVisual').value))$('classicVisual').value='neon';
- if(championship()){if($('mode').value==='penalty')$('mode').value='football';$('extra').checked=false;$('penEnabled').checked=false;}
+ if(championship()){if($('mode').value==='penalty')$('mode').value='football';$('extra').checked=false;$('penEnabled').checked=!!session.knockout;}
  for(let i=0;i<2;i++){const t=session.teams[i];if(!t)continue;$('team'+i).value=t.name;$('team'+i).oninput({target:$('team'+i)});for(let j=0;j<3;j++)$('neonColor'+i+['','Second','Third'][j]).value=t.colors[j]||'#ffffff';$('neonTricolor'+i).checked=t.colors.length===3;colors[i]=t.colors[0];if(loadedImages[i])setCrest(i,loadedImages[i]);else clearCrest(i)}
  neonRefs=[undefined,undefined];settings();syncNeonLayout();buildNeonCrowdSvg();draw();
 }
@@ -20,19 +20,19 @@ function lockControls(v){if(!session)return;
 const oldRestore=restoreState;
 restoreState=async function(data){const clean=JSON.parse(JSON.stringify(data));if(clean.values&&!['neon','neon2'].includes(clean.values.classicVisual))clean.values.classicVisual='neon';await oldRestore(clean);if(session&&!preparing)enforce();};
 const oldStart=$('start').onclick;
-$('start').onclick=function(e){if(preparing||ended)return;if(session&&championship()){if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=false}return oldStart.call(this,e)};
+$('start').onclick=function(e){if(preparing||ended)return;if(session&&championship()){if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout}return oldStart.call(this,e)};
 window.ArenaChampionship={
  async prepare(data){if(session)throw Error('Arena já preparada');preparing=true;session=JSON.parse(JSON.stringify(data));try{
  loadedImages=await Promise.all(session.teams.map(t=>image(t?.crest)));
  if(session.template){await restoreState(session.template)}else if(championship())$('mode').value='football';
- $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value='ARENA CAMPEONATOS';enforce();lockControls(false);
+ $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value=session.title||'ARENA CAMPEONATOS';enforce();lockControls(false);
  }finally{preparing=false}},
  async startAutomatic(){if(!championship()||!session.automatic||preparing||ended||playing())throw Error('Partida automática indisponível.');$('asMode').value='off';await $('start').onclick();if(!playing())throw Error('O motor não iniciou a partida.');},
  short(i){return session?.teams[i]?.short||null},
  roster(objects){if(!session)return;for(let i=0;i<2;i++){const t=session.teams[i];if(!t)continue;const ps=objects.filter(p=>p.i===i),ns=ArenaMatchCore.allocate(t.players,ps);ps.forEach((p,k)=>{p.number=ns[k]})}},
  goal(who,own,actor,number){if(!championship()||ended)return;const minute=Math.max(0,Math.min(90,Number.parseInt($('clock').textContent,10)||0));goals.push({who,own:Boolean(own),minute,number:Number.isInteger(number)?number:null})},
  reset(){if(!ended)goals=[]},lock:lockControls,isChampionship:championship,
- finish(){if(!championship()||ended)return;ended=true;lockControls(true);const statistics={};for(const k of ArenaMatchCore.keys)if(Array.isArray(stats?.[k]))statistics[k]=stats[k].slice();const payload={scores:scores.slice(),goals:goals.map(g=>({...g})),statistics,mode:$('mode').value};try{window.parent.ArenaManager.receive(session.token,payload)}catch(e){$('notice').textContent='Falha de comunicação com o campeonato: '+e.message}},
+ finish(){if(!championship()||ended)return;ended=true;lockControls(true);const statistics={};for(const k of ArenaMatchCore.keys)if(Array.isArray(stats?.[k]))statistics[k]=stats[k].slice();const payload={penalties:session.knockout&&pen&&stage==='penEnd'?pen.results.map(r=>r.filter(Boolean).length):null,scores:scores.slice(),goals:goals.map(g=>({...g})),statistics,mode:$('mode').value};try{window.parent.ArenaManager.receive(session.token,payload)}catch(e){$('notice').textContent='Falha de comunicação com o campeonato: '+e.message}},
  template(){if(playing()||ended||preparing)throw Error('Salve os ajustes antes de iniciar uma partida.');return ArenaMatchCore.template(getState())},isPlaying:playing
 };
 })();
