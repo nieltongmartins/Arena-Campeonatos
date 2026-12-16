@@ -4,6 +4,7 @@
 let session=null, goals=[], ended=false, loadedImages=[null,null], preparing=false,starting=false;
 const identityIds=i=>['team'+i,'file'+i,'neonColor'+i,'neonColor'+i+'Second','neonColor'+i+'Third','neonTricolor'+i];
 const championship=()=>session?.kind==='championship';
+const configOnly=()=>session?.kind==='settings';
 const playing=()=>Boolean(running||finalCoast||sideChange||periodBanner||goalAnim||restartUntil);
 function image(data){return new Promise((resolve,reject)=>{if(!data){resolve(null);return}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Escudo não pôde ser carregado'));im.src=data})}
 function enforce(){if(!session)return;
@@ -15,6 +16,7 @@ function enforce(){if(!session)return;
 function lockControls(v){if(!session)return;
  for(let i=0;i<2;i++)if(session.teams[i])for(const id of identityIds(i))$(id).disabled=true;
  if(championship()){for(const id of ['extra','penEnabled','extraDuration'])$(id).disabled=true;const o=$('mode').querySelector('option[value="penalty"]');if(o){o.disabled=true;o.hidden=true}}
+ if(configOnly())for(const id of ['start','n2Play','reset'])$(id).disabled=true;
  if(ended){$('start').disabled=true;$('reset').disabled=true;$('settingsPanel').hidden=true;for(const id of ['neonSettingsBtn','n2Settings','n2Play'])if($(id))$(id).disabled=true}
 }
 const oldRestore=restoreState;
@@ -26,14 +28,14 @@ grassCurrent=function(){return fixedGrass()||baseGrassCurrent()};
 grassStatus=function(){baseGrassStatus();const t=fixedGrass();if(t){$('grassStatus').textContent='Estádio de '+session.teams[0].name+' · '+grassLabel(t)+' · fixo na temporada';for(const id of GRASS_CONTROLS)$(id).disabled=true}};
 grassStart=function(now){const t=fixedGrass();if(!t)return baseGrassStart(now);grassMatch=Object.freeze(t);grassLast=grassMatch;grassAnnounceUntil=now+5500;grassStatus()};
 const oldStart=$('start').onclick;
-$('start').onclick=async function(e){if(preparing||ended||starting||playing())return;if(!championship())return oldStart.call(this,e);if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout;starting=true;$('start').disabled=true;
+$('start').onclick=async function(e){if(configOnly()||preparing||ended||starting||playing())return;if(!championship())return oldStart.call(this,e);if($('mode').value==='penalty')return;$('extra').checked=false;$('penEnabled').checked=!!session.knockout;starting=true;$('start').disabled=true;
 try{session.stadium=await window.parent.ArenaManager.ensureStadium(session.token,fixedGrass()||grassResolve(grassPrefs(),true),[0,1].map(i=>balls.filter(p=>p.i===i).map(p=>p.number)));grassStatus();return await oldStart.call(this,e)}catch(err){$('notice').textContent='Não foi possível iniciar: '+err.message;if(session.automatic)throw err}finally{starting=false;if(!playing()&&!ended)$('start').disabled=false}};
 
 window.ArenaChampionship={
  async prepare(data){if(session)throw Error('Arena já preparada');preparing=true;session=JSON.parse(JSON.stringify(data));try{
  loadedImages=await Promise.all(session.teams.map(t=>image(t?.crest)));
  if(session.template){await restoreState(session.template)}else if(championship())$('mode').value='football';
- $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value=session.title||'ARENA CAMPEONATOS';enforce();lockControls(false);
+ $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value=session.title||'ARENA CAMPEONATOS';enforce();lockControls(false);if(configOnly()){$('settingsPanel').hidden=false;$('neonSettingsBtn').click();for(const id of ['start','n2Play','reset'])$(id).disabled=true;}
  }finally{preparing=false}},
  async startAutomatic(){if(!championship()||!session.automatic||preparing||ended||playing())throw Error('Partida automática indisponível.');$('asMode').value='off';await $('start').onclick();if(!playing())throw Error('O motor não iniciou a partida.');},
  short(i){return session?.teams[i]?.short||null},
