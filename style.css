@@ -114,3 +114,27 @@ main{max-width:1540px;padding:clamp(8px,2vw,25px)}.broadcast-head{display:grid;g
 /* V14.5 collective crest review */
 .bulk-list{display:grid;gap:10px;margin-top:10px;max-height:55dvh;overflow:auto;overscroll-behavior:contain;padding:3px}.bulk-team{min-width:0;gap:10px}.bulk-team-head{display:flex;gap:12px;align-items:center}.bulk-team-head p{font-size:12px;margin-top:3px;overflow-wrap:anywhere}.bulk-crest{width:64px;height:64px;object-fit:contain;background:#101c2b;border:1px solid #375563;border-radius:8px;padding:3px}.bulk-colors{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bulk-colors label{font-size:11px;margin:0}.bulk-colors input[type=color]{width:46px;height:32px}.bulk-team .actions{gap:6px;justify-content:flex-start;margin-top:0}.bulk-team button,#bulkCrestRoot> .actions button{font-size:12px;padding:7px 10px}.bulk-team input[type=file]{width:100%;font-size:12px}.bulk-candidates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr));gap:6px}.bulk-candidates button{min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;white-space:normal;overflow-wrap:anywhere}.bulk-candidates img{width:55px;height:55px;object-fit:contain}.bulk-candidates small{font-size:10px;line-height:1.2}.bulk-team input[type=checkbox]{accent-color:#31c86c}#bulkCrestRoot>p{font-size:13px;margin:8px 0}#bulkCrestRoot> .actions{justify-content:flex-start}
 @media(max-width:700px){.bulk-list{max-height:47dvh}.bulk-team{padding:9px}.bulk-team .actions button{flex:1}.bulk-crest{width:48px;height:48px}}
+
+/* V14.5.1 — prioritize club names and compact recent form markers. */
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(2){width:32%}
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(11){width:16%}
+:is(#view,#autoRanking) .full-rank .rank-reference .forms{max-width:160px;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+:is(#view,#autoRanking) .full-rank .rank-reference .formdot{max-width:24px;justify-self:center;font-size:clamp(10px,1.25vw,16px)}
+:is(#view,#autoRanking) .full-rank .rank-reference .teamname{overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;min-width:0}
+:is(#view,#autoRanking) .full-rank .rank-reference .crest.placeholder{display:inline-grid;place-items:center;overflow:hidden;line-height:1;font-size:clamp(7px,.8vw,11px);letter-spacing:-.04em;text-shadow:0 1px 2px #000}
+@media(max-width:850px){
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(1){width:7%}
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(2){width:37%}
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(3){width:8%}
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(n+4):nth-child(-n+7){width:5%}
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(8){width:8%}
+:is(#view,#autoRanking) .full-rank .rank-reference :is(th,td):nth-child(11){width:20%}
+:is(#view,#autoRanking) .full-rank .rank-reference .forms{max-width:90px;gap:2px}
+:is(#view,#autoRanking) .full-rank .rank-reference .formdot{width:100%;max-width:15px;font-size:clamp(8px,2.1vw,11px);min-width:0}
+:is(#view,#autoRanking) .full-rank .rank-reference .rank-team .teamline{gap:4px}
+:is(#view,#autoRanking) .full-rank .rank-reference .crest{width:clamp(15px,4.5vw,25px);height:clamp(15px,4.5vw,25px);flex:0 0 auto}
+:is(#view,#autoRanking) .full-rank .rank-reference .teamname{font-size:clamp(9px,2.65vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#view,#autoRanking) .full-rank .rank-reference .rank-movement{font-size:clamp(7px,1.7vw,10px)}
+:is(#view,#autoRanking) .full-rank .rank-reference .crest.placeholder{font-size:clamp(6px,1.7vw,9px)}
+:is(#view,#autoRanking) .full-rank .rank-reference th:last-child{white-space:nowrap;font-size:clamp(7px,2vw,11px)}
+}
