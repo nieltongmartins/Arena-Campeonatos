@@ -1,0 +1,14 @@
+ARENA CAMPEONATOS — V14.0 | Etapa 1: gestão de competições
+
+ABRIR: use index.html no Chrome ou Edge. Para armazenamento estável, prefira publicar no GitHub Pages via HTTPS. Alguns navegadores restringem IndexedDB em arquivos locais.
+PUBLICAR: crie um NOVO repositório Arena-Campeonatos e envie index.html, style.css, core.js, zip.js e app.js para a raiz. Em Settings > Pages, selecione Deploy from a branch, main, / (root). Não substitua os arquivos do Futebol-HTML.
+
+TESTAR: em Times, cadastre pelo menos dois times. Em Classificação, crie campeonato, selecione participantes e o método de montagem. Para 20 times em turno e returno, o gerador produz 38 rodadas e 380 partidas. Em Jogos, valide a tabela, cadastre/edite jogos pendentes e registre placares/gols manualmente. Os pontos e a artilharia são recalculados. Jogos concluídos não podem ser editados por essa interface.
+
+CSV de rodadas: cabeçalho rodada;mandante;visitante, com abreviações, IDs ou nomes cadastrados. Exemplo ilustrativo: 1;AZU;VER. O importador simples não aceita campos com delimitadores internos ou aspas CSV complexas. JSON equivalente: [{"round":1,"home":"AZU","away":"VER"}]. Importar confrontos substitui pendentes e preserva concluídos.
+
+DADOS: IndexedDB local, com versões de esquema e validação de importação. Configurações globais e temporadas separadas; exportação JSON individual e ZIP completo (ZIP sem compressão, gerado pelo aplicativo). O nome do JSON de temporada contém seu ID curto para evitar colisões. A vinculação de pasta é opcional, exige autorização e suporte do navegador; use uma pasta exclusiva. Não sincroniza dispositivos automaticamente. Faça backups frequentes. Não abra várias abas para editar simultaneamente.
+
+ESCOPO: esta é uma primeira entrega do módulo independente de campeonatos, NÃO uma versão integrada do jogo V12.14.9. Nenhum motor de partidas, narração, áudio, replay, Arena Studio ou física foi modificado. O botão Continuar campeonato abre o registro manual da próxima partida. A integração do motor, o bloqueio do visual Original no jogo, os autores automáticos, estatísticas de jogo, frequência automática de apresentação da classificação e a reprodução exata das imagens de referência ficam pendentes. O layout atual é uma interpretação provisória em neon, responsiva. Não representa uma tabela oficial pré-carregada. Desempate direto só para dois times empatados com todos os confrontos diretos concluídos; empates não resolvidos têm posição compartilhada.
+
+TESTES: node tests/core.test.js. Os testes do motor de campeonato e ZIP passaram. Validação em navegador real não concluída: ambiente bloqueou navegação HTTP/HTTPS durante a automação. Testar IndexedDB, importação e layout no PC e celular antes de utilizar dados definitivos.
