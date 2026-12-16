@@ -46,3 +46,47 @@ main{max-width:1540px;padding:clamp(8px,2vw,25px)}.broadcast-head{display:grid;g
 
 /* Override V14.2 compact column widths with reference column order. */
 @media(max-width:700px){.full-rank:not(.rank-expanded) .rank-table{table-layout:auto}.full-rank:not(.rank-expanded) .rank-table :is(th,td):nth-child(n){display:table-cell;width:auto;font-size:inherit;padding:4px 2px}.full-rank:not(.rank-expanded) .rank-table :is(th,td).rank-extra{display:none}.full-rank:not(.rank-expanded) .rank-table .teamname{display:block}.full-rank:not(.rank-expanded) .rank-table .pos{box-shadow:none}.full-rank:not(.rank-expanded) .rank-table th{font-size:clamp(8px,2.2vw,12px)}.full-rank:not(.rank-expanded) .rank-table .pts{font-size:1.12em}.rank-expanded .rank-table{min-width:0}.rank-expanded .rank-table :is(th,td):nth-child(n){min-width:0;width:auto;left:auto}.rank-expanded .rank-table :is(th,td).rank-extra{display:table-cell}.rank-expanded .rank-table{min-width:480px}}
+
+/* V14.2.2 — fixed-width broadcast standings, independent of row expansion.
+   Explicitly overrides the obsolete compact table selectors from V14.2. */
+#view .full-rank .panel-head:has(h2):not(:has(.actions)){display:none}
+#view .full-rank .rank-scroll{width:100%;min-width:0;max-width:100%;max-height:none}
+#view .full-rank .rank-reference{table-layout:fixed;width:100%;min-width:0;max-width:100%;border-spacing:0;white-space:normal}
+#view .full-rank .rank-reference :is(th,td){position:static;display:table-cell;min-width:0;max-width:none;width:auto;left:auto;box-shadow:none;overflow:hidden;text-align:center;padding:6px 3px;vertical-align:middle}
+#view .full-rank .rank-reference :is(th,td):nth-child(1){width:5%}
+#view .full-rank .rank-reference :is(th,td):nth-child(2){width:28%;text-align:left}
+#view .full-rank .rank-reference :is(th,td):nth-child(3){width:7%}
+#view .full-rank .rank-reference :is(th,td):nth-child(n+4):nth-child(-n+7){width:5%}
+#view .full-rank .rank-reference :is(th,td):nth-child(8){width:8%}
+#view .full-rank .rank-reference :is(th,td):nth-child(9),#view .full-rank .rank-reference :is(th,td):nth-child(10){width:6%}
+#view .full-rank .rank-reference :is(th,td):nth-child(11){width:20%}
+#view .full-rank .rank-reference .pos span{min-width:0;width:100%;height:clamp(27px,3.3vw,48px)}
+#view .full-rank .rank-reference .rank-team{display:flex;align-items:center;min-width:0;gap:4px;width:100%}
+#view .full-rank .rank-reference .rank-team .teamline{flex:1 1 0;min-width:0;white-space:normal;gap:clamp(3px,.75vw,12px)}
+#view .full-rank .rank-reference .teamname{display:block;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;overflow:visible;line-height:1.15;font-size:inherit}
+#view .full-rank .rank-reference .rank-movement{flex:0 0 auto;min-width:0;white-space:nowrap;font-size:.78em}
+#view .full-rank .rank-reference .forms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(2px,.45vw,7px);width:100%;max-width:225px;margin:auto}
+#view .full-rank .rank-reference .formdot{width:100%;height:auto;aspect-ratio:1;min-width:0;max-width:35px;padding:0;line-height:1;font-size:clamp(10px,1.6vw,22px)}
+#view .full-rank .rank-actions{justify-content:flex-end;gap:7px;margin-top:7px}
+#view .full-rank .rank-actions button{font-size:11px;padding:5px 8px;background:transparent;border-color:#385968}
+.delete-warning{padding:12px;border:1px solid #b45c68;border-radius:8px;background:#42232e;margin:8px 0 12px;line-height:1.5}
+@media(max-width:850px){
+#view .full-rank .rank-reference :is(th,td){padding:5px 2px;font-size:clamp(9px,2.5vw,14px)}
+#view .full-rank .rank-reference th{font-size:clamp(8px,2.1vw,12px);letter-spacing:0}
+#view .full-rank .rank-reference :is(th,td):nth-child(1){width:7%}
+#view .full-rank .rank-reference :is(th,td):nth-child(2){width:27%}
+#view .full-rank .rank-reference :is(th,td):nth-child(3){width:8%}
+#view .full-rank .rank-reference :is(th,td):nth-child(n+4):nth-child(-n+7){width:5%}
+#view .full-rank .rank-reference :is(th,td):nth-child(8){width:10%}
+#view .full-rank .rank-reference :is(th,td).rank-extra{display:none}
+#view .full-rank .rank-reference :is(th,td):nth-child(11){width:28%}
+#view .full-rank .rank-reference .crest{width:clamp(14px,4.3vw,27px);height:clamp(14px,4.3vw,27px)}
+#view .full-rank .rank-reference .rank-team{gap:2px}
+#view .full-rank .rank-reference .rank-team .teamline{gap:3px}
+#view .full-rank .rank-reference .rank-movement{font-size:clamp(7px,1.8vw,11px)}
+#view .full-rank .rank-reference .pts{font-size:1.14em}
+#view .full-rank .rank-reference .forms{gap:2px;max-width:140px}
+#view .full-rank .rank-reference .formdot{font-size:clamp(8px,2.5vw,15px);max-width:24px}
+#view .full-rank .rank-reference .pos span{height:clamp(25px,6vw,36px);font-size:1.1em;border-left-width:3px}
+#view .full-rank .rank-actions button{font-size:10px}
+}
