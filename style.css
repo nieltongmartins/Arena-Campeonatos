@@ -107,3 +107,6 @@ main{max-width:1540px;padding:clamp(8px,2vw,25px)}.broadcast-head{display:grid;g
 .broadcast-progress.hero #autoPlay{grid-column:2;grid-row:auto;border-radius:100px;background:#125238;border-color:#6cfdb0}
 .broadcast-progress.hero #friendly{grid-column:3;grid-row:auto}
 @media(max-width:700px){.broadcast-progress.hero{grid-template-columns:1fr}.broadcast-progress.hero #continue,.broadcast-progress.hero #autoPlay,.broadcast-progress.hero #friendly{grid-column:1}.broadcast-progress.hero #autoPlay{min-height:45px}.auto-intermission-head{gap:6px}.auto-intermission-head h2{width:100%}#autoCountdown{font-size:13px}#autoNext{font-size:12px;padding:7px}}
+
+/* V14.4 league import */
+.league-mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px;margin:10px 0;max-height:42dvh;overflow:auto;padding:5px}.league-mapping label{margin:0;min-width:0;overflow-wrap:anywhere}.league-mapping select{width:100%}.league-fixtures{max-height:30dvh;overflow:auto;padding:8px;border:1px solid #385968;border-radius:8px}.league-fixtures p{font-size:12px;padding:3px;border-bottom:1px solid #263746}#leagueStatus{font-size:13px;color:var(--cyan);margin:8px 0}#leaguePreview h3{margin-top:12px}#leaguePreview summary{cursor:pointer;padding:10px 0}
