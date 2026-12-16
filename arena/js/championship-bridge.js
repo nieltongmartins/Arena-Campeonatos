@@ -27,6 +27,7 @@ window.ArenaChampionship={
  if(session.template){await restoreState(session.template)}else if(championship())$('mode').value='football';
  $('classicVisual').value=session.visual==='neon2'?'neon2':'neon';$('neonTitle').value='ARENA CAMPEONATOS';enforce();lockControls(false);
  }finally{preparing=false}},
+ async startAutomatic(){if(!championship()||!session.automatic||preparing||ended||playing())throw Error('Partida automática indisponível.');$('asMode').value='off';await $('start').onclick();if(!playing())throw Error('O motor não iniciou a partida.');},
  short(i){return session?.teams[i]?.short||null},
  roster(objects){if(!session)return;for(let i=0;i<2;i++){const t=session.teams[i];if(!t)continue;const ps=objects.filter(p=>p.i===i),ns=ArenaMatchCore.allocate(t.players,ps);ps.forEach((p,k)=>{p.number=ns[k]})}},
  goal(who,own,actor,number){if(!championship()||ended)return;const minute=Math.max(0,Math.min(90,Number.parseInt($('clock').textContent,10)||0));goals.push({who,own:Boolean(own),minute,number:Number.isInteger(number)?number:null})},
