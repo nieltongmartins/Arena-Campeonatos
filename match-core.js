@@ -13,6 +13,6 @@
  const statistics={};for(const k of keys){const v=p.statistics?.[k];if(Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0))statistics[k]=v.map(x=>Math.round(x*100)/100)}
  return{home:p.scores[0],away:p.scores[1],...(p.penalties?{penalties:p.penalties.slice()}:{}),goals,finishedAt:new Date().toISOString(),mode:p.mode,statistics,source:'arena-v14.1'};
  }
- function template(data){const copy=JSON.parse(JSON.stringify(data));if(copy.version!==5||!copy.values||typeof copy.values!=='object')throw Error('Configuração da arena inválida');for(const k of Object.keys(copy.values))if(/^(team[01]|neonColor[01](Second|Third)?|neonTricolor[01])$/.test(k))delete copy.values[k];copy.images=[null,null];if(!['neon','neon2','neon3'].includes(copy.values.classicVisual))copy.values.classicVisual='neon';return copy}
+ function template(data,preserveIdentity=false){const copy=JSON.parse(JSON.stringify(data));if(copy.version!==5||!copy.values||typeof copy.values!=='object')throw Error('Configuração da arena inválida');if(!preserveIdentity)for(const k of Object.keys(copy.values))if(/^(team[01]|neonColor[01](Second|Third)?|neonTricolor[01])$/.test(k))delete copy.values[k];if(!preserveIdentity)copy.images=[null,null];if(!['neon','neon2','neon3'].includes(copy.values.classicVisual))copy.values.classicVisual='neon';return copy}
  return{allocate,makeResult,template,keys};
 });
