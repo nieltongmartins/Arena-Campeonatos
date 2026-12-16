@@ -164,3 +164,6 @@ body.custom-competition-bg{background-image:linear-gradient(#03101999,#031019da)
 #arenaSessionStatus{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,1.4vw,13px);line-height:1.2}
 .broadcast-progress.hero #configureEngine{grid-column:1/-1;grid-row:auto;border-radius:100px;min-height:38px;border-color:#7bb9cc}
 @media(max-width:600px){#arenaSessionBar{gap:4px}#arenaSessionBar button{font-size:10px;padding:4px 6px}#arenaBack span{display:none}#arenaBack{min-width:30px;font-size:18px!important}#arenaSessionStatus{font-size:10px}}
+
+/* V15.6 mundial */
+.world-third{background:#164b69;color:#a9e7ff;font-weight:700}.cup-match h4{color:#ffe66b;margin:0 0 5px;font-size:13px}

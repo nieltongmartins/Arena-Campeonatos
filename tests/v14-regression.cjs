@@ -230,3 +230,27 @@ assert.ok(manager.includes("openArena('settings',[null,null],target)"));
 assert.ok(manager.includes('saveBtn.hidden=!!batch'));
 assert.ok(app.includes("ArenaManager.configure()"));
 console.log('OK: ajustes independentes por temporada, padrão global, importação e preservação dos confrontos.');
+
+for(const [size,total,thirdCount,ko] of [[24,52,4,16],[32,64,0,16],[48,104,8,32]]){
+ const config=C.defaults();config.teams=Array.from({length:size},(_,i)=>({id:'wc'+i,name:'Seleção '+i,short:'W'+String(i).padStart(2,'0'),colors:['#123456','#ffffff'],crest:'',players:[]}));
+ const cup=C.worldSeason('Mundial',2026,config.teams,config,size);
+ assert.equal(cup.cup.groups.length,size/4);assert.ok(cup.cup.groups.every(g=>g.length===4));
+ assert.equal(cup.fixtures.length,size/4*6);assert.equal(C.progress(cup).total,total);
+ for(const f of cup.fixtures){f.result={home:1,away:0,goals:[],finishedAt:new Date().toISOString()}}
+ C.advanceCup(cup);C.validateSeason(cup);
+ const first=cup.fixtures.filter(f=>f.round===4);
+ assert.equal(first.length,ko/2);assert.equal(new Set(first.flatMap(f=>[f.home,f.away])).size,ko);
+ assert.ok(first.every(f=>!cup.cup.groups.some(g=>g.includes(f.home)&&g.includes(f.away))));
+ assert.equal(C.worldThirds(cup).filter(t=>t.qualified).length,thirdCount);
+ assert.ok(C.worldThirds(cup).filter(t=>t.qualified).every(t=>first.some(f=>[f.home,f.away].includes(t.id))));
+ while(C.progress(cup).next){const f=C.progress(cup).next;f.result={home:0,away:0,goals:[],penalties:[5,4],finishedAt:new Date().toISOString()};C.advanceCup(cup);C.validateSeason(cup)}
+ assert.equal(C.progress(cup).count,total);assert.equal(C.progress(cup).percent,100);
+ const finals=cup.fixtures.filter(f=>f.round===C.maxRounds(cup)),semis=cup.fixtures.filter(f=>f.round===C.maxRounds(cup)-1);
+ assert.equal(finals.length,2);assert.equal(C.champion(cup),C.winner(finals[0]));
+ assert.ok(finals[1].home===semis[0].away&&finals[1].away===semis[1].away);
+ assert.equal(C.resetSeasonResults(cup).season.fixtures.length,size/4*6);
+ assert.throws(()=>C.worldSeason('Errado',2026,config.teams.slice(1),config,size),/exatamente/);
+ C.validateSeason(JSON.parse(JSON.stringify(cup)));
+}
+assert.ok(app.includes('Copa do Mundo · 48 equipes'));assert.ok(app.includes('Melhores terceiros'));assert.ok(app.includes('Disputa do terceiro lugar'));
+console.log('OK: mundiais 24/32/48, melhores terceiros, chaves, bronze, reinício e persistência.');
