@@ -288,3 +288,14 @@ assert.equal(identitySaved.values.team0,'Verde');
 assert.equal(identitySaved.images[0],identityInput.images[0]);
 assert.equal(A.template(identitySaved,true).values.neonColor1,'#ff0000');
 assert.ok(!('neonColor0' in A.template(identitySaved).values));
+
+// Narration regression: a goalkeeper collision is never narrated as a header.
+const headerSource=audioEngine.match(/function header\(p,b,v\)\{[^\n]+\}/)[0];
+const spoken=[];
+const headerFn=new Function('narrate','live',headerSource+';return header;')((...args)=>spoken.push(args),true);
+headerFn({keeper:true,rad:15},{z:20,vz:-12},40);
+assert.equal(spoken.length,0);
+headerFn({keeper:false,rad:15},{z:20,vz:-12},40);
+assert.equal(spoken.length,1);
+assert.deepEqual(spoken[0][0],['header']);
+console.log('OK: narração de cabeçada não se aplica ao goleiro.');
