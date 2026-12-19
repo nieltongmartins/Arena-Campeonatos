@@ -2,7 +2,11 @@
 
 O Futebol-HTML é a fonte de verdade. O Arena-Campeonatos mantém o motor em arena/ e uma ponte própria (arena/js/championship-bridge.js e match-core.js).
 
-## Uso pelo GitHub
+## Fluxo automático
+
+Uma automação externa do ChatGPT acompanha os PRs integrados ao Futebol-HTML e prepara um PR correspondente neste repositório. O merge é realizado somente após os testes e verificações de integração passarem. Alterações diretas sem PR não disparam esse monitor; nesses casos, solicitar sincronização ou usar o procedimento manual abaixo.
+
+## Uso pelo GitHub (alternativa manual)
 
 1. Homologue a versão no Futebol-HTML e copie o SHA completo do commit (40 caracteres).
 2. No Arena-Campeonatos, abra Actions > Sincronizar motor Arena Futebol > Run workflow, na main.
@@ -30,7 +34,7 @@ Abra o PR no GitHub. Para comparar sem escrever use --check.
 
 - Não altera arquivos de cadastro, regras, temporadas, resultados, manager.js, match-core.js ou a ponte.
 - O SHA importado é gravado em arena/engine-source.json.
-- Adaptações textuais têm correspondência única obrigatória; incompatibilidades interrompem o processo.
+- Adaptações textuais têm correspondência única obrigatória; incompatibilidades interrompem o processo. A versão da origem é extraída do título e o cache de JS/CSS é invalidado pelo SHA do motor.
 - Novos caminhos de dependências fora dos diretórios conhecidos precisam de revisão.
 - Mídias antigas não são apagadas automaticamente.
 - Testes estáticos não substituem homologação de partidas.

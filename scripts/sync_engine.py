@@ -42,9 +42,22 @@ def main():
             raise ValueError("Unexpected upstream SHA")
         stage = Path(tmp) / "stage"
         stage.mkdir()
+        upstream_html = (src / "index.html").read_text(encoding="utf-8")
+        version_match = re.search(r"<title>Arena Futebol V([0-9]+(?:\.[0-9]+)+)</title>", upstream_html)
+        if not version_match:
+            raise ValueError("Unable to identify upstream engine version")
+        version = version_match.group(1)
         for path in FILES:
             content = (src / path).read_text(encoding="utf-8")
-            content = adapt(content, patches[path], path)
+            resolved = [
+                {k: v.replace("@UPSTREAM_VERSION@", version).replace("@ENGINE_CACHE@", sha[:12])
+                 for k, v in patch.items()} for patch in patches[path]
+            ]
+            content = adapt(content, resolved, path)
+            if path == "index.html":
+                content, count = re.subn(r'css/arena\.css\?v=[^"]+', "css/arena.css?v=" + sha[:12], content)
+                if count != 1:
+                    raise ValueError("Unexpected stylesheet reference count")
             dest = stage / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content, encoding="utf-8")
